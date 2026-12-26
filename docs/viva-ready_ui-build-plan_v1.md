@@ -23,7 +23,9 @@ student can finish on a phone without help.
 
 ## Design direction
 
-- **Cover:** rexine green with gold letters, from the bound project report. The home screen is all green; other screens keep it as the top band.
+- **Colour:** white paper, black print and neutral greys. Blue is the student's pen: buttons,
+  links, good points and the report cover. Red is the examiner's pen: remarks and marks only.
+  Hints and quoted lines have a pale blue wash. Gradients are used only to shade the book.
 - **Red pen:** remarks are drawn on the student's own page. Red is used for nothing else.
 - **Answer booklet:** the score is the marks grid from the front of an answer booklet.
 - **One 3D object:** the bound report. It opens on the home screen, waits closed on the

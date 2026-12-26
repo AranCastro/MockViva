@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Practise your project viva or job interview with questions from your own report or resume. Answer in Tamil, Tanglish or English.",
 };
 
-export const viewport: Viewport = { themeColor: "#0F4C3A" };
+export const viewport: Viewport = { themeColor: "#FFFFFF" };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
