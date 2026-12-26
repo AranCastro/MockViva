@@ -207,3 +207,12 @@ describe("speaking and improving", () => {
     expect(lastTime(cancelAgain(again), viva)).toBeNull();
   });
 });
+
+it("keeps the old answer when the new one is not heard", () => {
+  const all = Object.fromEntries(viva.questions.map((x) => [x.id, said(x.say!.en)]));
+  const s: Session = { ...start(viva), finished: true, turns: { ...all, accuracy: said("Software gave that value to me.") } };
+  const after = notHeard(startAgain(s, viva, "accuracy"), viva);
+  expect(after.turns.accuracy).toEqual(s.turns.accuracy);
+  expect(markSession(viva, after).total).toBe(markSession(viva, s).total);
+  expect(after).toMatchObject({ finished: true, again: null, backTo: "accuracy" });
+});

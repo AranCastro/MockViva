@@ -129,7 +129,7 @@ export const viva: Pack = {
         { label: { en: "what you mapped", ta: "எதை map பண்ணீங்க" }, match: [/flood/i, /வெள்ள/] },
         { label: { en: "the data or method", ta: "data அல்லது method" }, match: [/sentinel|radar|random forest|satellite/i, /செயற்கைக்கோள்/] },
         { label: { en: "the main result", ta: "முக்கிய result" }, match: [/84|38\.6/] },
-        { label: { en: "who can use it", ta: "யாருக்கு பயன்படும்" }, match: [/\bward|relief|planning/i, /நிவாரண/] },
+        { label: { en: "who can use it", ta: "யாருக்கு பயன்படும்" }, match: [/\bward|relief|planning/i, /நிவாரண/, /உதவ/] },
       ],
       followUp: {
         en: "Tell me a little more. What was your main result?",
@@ -160,8 +160,8 @@ export const viva: Pack = {
         ta: "மழைக்காலத்துல சாதாரண satellite photo ஏன் போதாதுன்னு பக்கம் 4-ல இருக்கு.",
       },
       points: [
-        { label: { en: "clouds block ordinary images", ta: "மேகம் images-ஐ மறைக்குது" }, match: [/cloud|monsoon/i, /மேக/, /மழை/] },
-        { label: { en: "relief teams need the map", ta: "நிவாரண குழுக்களுக்கு map தேவை" }, match: [/relief|\bward|rescue|help people|planning/i, /நிவாரண/, /உதவி/] },
+        { label: { en: "clouds block ordinary images", ta: "மேகம் images-ஐ மறைக்குது" }, match: [/cloud|monsoon|\brain/i, /மேக/, /மழை/] },
+        { label: { en: "relief teams need the map", ta: "நிவாரண குழுக்களுக்கு map தேவை" }, match: [/relief|\bward|rescue|help people|planning/i, /நிவாரண/, /உதவ|உதவி/] },
       ],
       followUp: {
         en: "Give me one example. Who needs this map?",
@@ -221,8 +221,8 @@ export const viva: Pack = {
       },
       hint: { en: "Think about the sky on a flood day.", ta: "வெள்ளம் வந்த நாள்ல வானம் எப்படி இருக்கும்னு யோசிங்க." },
       points: [
-        { label: { en: "radar passes through cloud", ta: "radar மேகத்தை தாண்டி போகும்" }, match: [/cloud|monsoon|\brain/i, /மேக/] },
-        { label: { en: "radar works at night", ta: "radar ராத்திரியும் வேலை செய்யும்" }, match: [/night|day and|any time|sunlight/i, /ராத்திரி|இரவு/] },
+        { label: { en: "radar passes through cloud", ta: "radar மேகத்தை தாண்டி போகும்" }, match: [/cloud|monsoon|\brain/i, /மேக/, /மழை/] },
+        { label: { en: "radar works at night", ta: "radar ராத்திரியும் வேலை செய்யும்" }, match: [/night|\bdark|day and|any time|sunlight/i, /ராத்திரி|இரவு|இரவி|இரவுல/] },
         { label: { en: "one image before and one during the flood", ta: "வெள்ளத்துக்கு முன்னாடி ஒண்ணு, அப்போ ஒண்ணு" }, match: [/before.*(during|flood)/i, /முன்னாடி/] },
       ],
       followUp: {
@@ -251,9 +251,9 @@ export const viva: Pack = {
         ta: "உங்க layers-க்கு வேற வேற units இருக்கு. இந்த method அதை எப்படி handle பண்ணுது?",
       },
       points: [
-        { label: { en: "it combines layers with different units", ta: "வேற வேற units இருக்கிற layers-ஐ சேர்க்கும்" }, match: [/different (units|layers|data|types)|units|combin|elevation/i, /வேற வேற|வெவ்வேறு/] },
-        { label: { en: "it reports the importance of each layer", ta: "ஒவ்வொரு layer-ஓட முக்கியத்துவத்தை காட்டும்" }, match: [/importan/i, /முக்கியத்துவ/] },
-        { label: { en: "a comparison with another method", ta: "வேற method-ஓட ஒப்பீடு" }, match: [/svm|support vector|maximum likelihood|threshold|neural|deep learning/i] },
+        { label: { en: "it combines layers with different units", ta: "வேற வேற units இருக்கிற layers-ஐ சேர்க்கும்" }, match: [/different (units|layers|data|types)|units|combin|elevation/i, /வேற வேற|வெவ்வேறு/, /சேர்க்க|இணைக்க/] },
+        { label: { en: "it reports the importance of each layer", ta: "ஒவ்வொரு layer-ஓட முக்கியத்துவத்தை காட்டும்" }, match: [/importan|which layers? (matter|help|count)/i, /முக்கியத்துவ/] },
+        { label: { en: "a comparison with another method", ta: "வேற method-ஓட ஒப்பீடு" }, match: [/svm|support vector|maximum likelihood|threshold|neural|deep learning/i, /வேற method|வேறு முறை/], denialCounts: true, not: /(did not|didn['’]?t|never) compare|(don['’]?t|do not) know/i },
       ],
       followUp: {
         en: "Give me one advantage it had for your data.",
@@ -279,7 +279,7 @@ export const viva: Pack = {
       hint: { en: "Two classes, and two uses: training and testing.", ta: "ரெண்டு class, ரெண்டு வேலை: training, testing." },
       points: [
         { label: { en: "equal points in both classes", ta: "ரெண்டு class-லயும் சம points" }, match: [/300|equal|both class|balanced/i, /சம/] },
-        { label: { en: "the 70:30 division", ta: "70:30 பிரிப்பு" }, match: [/70|30\s?(%|percent)|180|split/i] },
+        { label: { en: "the 70:30 division", ta: "70:30 பிரிப்பு" }, match: [/70|30\s?(%|percent)|180|split/i, /முப்பது/], not: /70\s?(%|percent)?\s*(points? )?(for|to) (the )?test/i },
       ],
       followUp: {
         en: "How many points were used only for testing?",
@@ -308,8 +308,8 @@ export const viva: Pack = {
       },
       hint: { en: "What did you do with the 180 points on page 24?", ta: "பக்கம் 24-ல இருக்கிற 180 points-ஐ என்ன பண்ணீங்க?" },
       points: [
-        { label: { en: "points kept aside for testing", ta: "testing-க்கு தனியா வெச்ச points" }, match: [/aside|180|30\s?(%|percent)|test (set|point|data|sample)|testing/i, /தனியா|தனியாக/] },
-        { label: { en: "the confusion matrix or Kappa", ta: "confusion matrix அல்லது Kappa" }, match: [/confusion|matrix|kappa|table 4/i] },
+        { label: { en: "points kept aside for testing", ta: "testing-க்கு தனியா வெச்ச points" }, match: [/aside|180|30\s?(%|percent)|test (set|point|data|sample)|testing|validation|h[eo]ld out/i, /தனியா|தனியாக/, /சோதனை/] },
+        { label: { en: "the confusion matrix or Kappa", ta: "confusion matrix அல்லது Kappa" }, match: [/confusion|matrix|kappa|table 4|producer/i, /பிழை அணி|குழப்ப/] },
       ],
       followUp: {
         en: "Which points did you compare the map with?",
@@ -317,8 +317,7 @@ export const viva: Pack = {
         ta: "வரைபடத்தை எந்தப் புள்ளிகளுடன் ஒப்பிட்டீர்கள்?",
       },
       conflict: {
-        match: /\b(9\d|8[0-35-9])(\.\d+)?\s*(%|percent|சதவீத)/i,
-        right: /84/,
+        accuracy: 84,
         ask: {
           en: "Page 31 says 84%. You gave a different number. Which one is right?",
           tg: "பக்கம் 31-ல 84%-னு இருக்கு. நீங்க வேற number சொன்னீங்க. எது சரி?",
@@ -344,8 +343,8 @@ export const viva: Pack = {
       },
       hint: { en: "Think about height and distance from the river.", ta: "உயரம், ஆத்துல இருந்து தூரம்: இதை யோசிங்க." },
       points: [
-        { label: { en: "low land, below 6 m", ta: "தாழ்வான இடம், 6 m-க்கு கீழ" }, match: [/\blow|\bbelow|6\s?m|elevation|height/i, /தாழ்வ|உயர/] },
-        { label: { en: "close to the river", ta: "ஆத்துக்கு பக்கத்துல" }, match: [/river|bank|adyar/i, /ஆறு|ஆற்ற|ஆத்து/] },
+        { label: { en: "low land, below 6 m", ta: "தாழ்வான இடம், 6 m-க்கு கீழ" }, match: [/\blow|\bbelow|\bflat|\bnot (so |very )?high|\b6\s?m|elevation|height/i, /தாழ்வ|உயர|பள்ள/], not: /\b(on|at|is|are) (a |the )?(very )?high|above \d|மேடான|உயரமான/i },
+        { label: { en: "close to the river", ta: "ஆத்துக்கு பக்கத்துல" }, match: [/river|bank|adyar|channel/i, /ஆறு|ஆற்ற|ஆத்து/], not: /\b(far|away) from/i },
       ],
       followUp: {
         en: "What is common to the places that flooded?",
@@ -370,8 +369,8 @@ export const viva: Pack = {
       },
       hint: { en: "How many floods did you study? What can radar miss in a city?", ta: "எத்தனை வெள்ளத்தை study பண்ணீங்க? City-ல radar எதை miss பண்ணும்?" },
       points: [
-        { label: { en: "only one flood was studied", ta: "ஒரே ஒரு வெள்ளம் மட்டும்" }, match: [/one (flood|event|year)|single|only one|another year|other year/i, /ஒரே/] },
-        { label: { en: "narrow streets may be missed", ta: "குறுகலான தெருக்கள் miss ஆகலாம்" }, match: [/street|building|urban|narrow/i, /தெரு|கட்டிட/] },
+        { label: { en: "only one flood was studied", ta: "ஒரே ஒரு வெள்ளம் மட்டும்" }, match: [/one (flood|event|year)|single|only one|(an)?other (year|flood|event)/i, /ஒரே/, /(வேற|ஒரு) வருஷ|மட்டும்/], denialCounts: true, not: /\bno (weak|limit)|perfect|nothing (is )?(weak|wrong)/i },
+        { label: { en: "narrow streets may be missed", ta: "குறுகலான தெருக்கள் miss ஆகலாம்" }, match: [/street|building|built-up|urban|narrow/i, /தெரு|கட்டிட/], denialCounts: true, not: /\bno (weak|limit)|perfect|nothing (is )?(weak|wrong)/i },
       ],
       followUp: {
         en: "Name one place where your map may be wrong.",
@@ -396,7 +395,7 @@ export const viva: Pack = {
       },
       hint: { en: "Start from your limits. How would you fix one of them?", ta: "உங்க குறைகள்ல இருந்து ஆரம்பிங்க. அதுல ஒண்ணை எப்படி சரி பண்ணுவீங்க?" },
       points: [
-        { label: { en: "test on another flood year", ta: "வேற வருஷ வெள்ளத்துல test" }, match: [/another|other year|more years|more floods/i, /வேற வருஷ|வேறு ஆண்டு/] },
+        { label: { en: "test on another flood year", ta: "வேற வருஷ வெள்ளத்துல test" }, match: [/another|other year|more years|more floods/i, /வேற வருஷ|வேறு ஆண்டு|இன்னொரு|அடுத்த (வருஷ|ஆண்டு|வெள்ள)/] },
         { label: { en: "add rainfall data", ta: "மழை data சேர்க்கிறது" }, match: [/\brain/i, /மழை/] },
         { label: { en: "check on the ground", ta: "நேர்ல சரிபார்க்கிறது" }, match: [/ground|\bfield|\bward/i, /நேர்ல|நேரில்/] },
       ],

@@ -46,6 +46,8 @@ const problems: Record<string, ListenProblem | undefined> = {
 };
 
 const SILENCE_MS = 15_000;
+/** How long to wait for the last words after the student taps. */
+const LAST_WORDS_MS = 2_000;
 
 /**
  * Listens to the student. The browser asks for the microphone at the first start(),
@@ -54,10 +56,14 @@ const SILENCE_MS = 15_000;
 export function useListen(lang: SpeakLang, onText: (text: string) => void) {
   const [listening, setListening] = useState(false);
   const [asking, setAsking] = useState(false);
+  const [finishing, setFinishing] = useState(false);
   const [allowed, setAllowed] = useState(false);
   const [silent, setSilent] = useState(false);
   const [problem, setProblem] = useState<ListenProblem | null>(null);
   const rec = useRef<Recognition | null>(null);
+  /** The number of the current start(). Late events from an older one are ignored. 0 means none. */
+  const turn = useRef(0);
+  const lastTurn = useRef(0);
   const wanted = useRef(false);
   const heard = useRef(false);
   const live = useRef(false);
@@ -98,10 +104,12 @@ export function useListen(lang: SpeakLang, onText: (text: string) => void) {
   }, []);
 
   const finish = useCallback((why: ListenProblem | null) => {
+    turn.current = 0;
     wanted.current = false;
     clearTimeout(timer.current);
     setListening(false);
     setAsking(false);
+    setFinishing(false);
     setSilent(false);
     setProblem(why);
   }, []);
@@ -109,14 +117,16 @@ export function useListen(lang: SpeakLang, onText: (text: string) => void) {
   const start = useCallback(
     (already = "") => {
       const Class = recognitionClass();
-      if (!Class || wanted.current) return;
+      if (!Class || turn.current) return;
+      const mine = (turn.current = ++lastTurn.current);
+      const current = () => turn.current === mine;
       let kept = already.trim();
       heard.current = false;
       live.current = false;
       wanted.current = true;
       setProblem(null);
       const opened = () => {
-        if (live.current || !wanted.current) return;
+        if (live.current || !current() || !wanted.current) return;
         live.current = true;
         setAsking(false);
         setAllowed(true);
@@ -132,6 +142,7 @@ export function useListen(lang: SpeakLang, onText: (text: string) => void) {
         let settled = "";
         r.onstart = opened;
         r.onresult = (e) => {
+          if (!current()) return;
           opened();
           let interim = "";
           settled = "";
@@ -141,18 +152,24 @@ export function useListen(lang: SpeakLang, onText: (text: string) => void) {
             else interim += ` ${text}`;
           }
           heard.current = true;
-          watchSilence();
+          if (wanted.current) watchSilence();
           report.current(`${kept}${settled}${interim}`.trim());
         };
         r.onerror = (e) => {
           const why = problems[e.error];
-          if (why && wanted.current) finish(why);
+          if (why && current() && (wanted.current || !heard.current)) finish(why);
         };
         // Phones end recognition after a pause. Start again until the student taps.
         r.onend = () => {
+          if (!current()) return;
+          if (!wanted.current) return finish(heard.current ? null : "unheard");
           kept = `${kept}${settled}`.trim();
           settled = "";
-          if (wanted.current) setTimeout(() => wanted.current && run(), 150);
+          setTimeout(() => {
+            if (!current()) return;
+            if (wanted.current) run();
+            else finish(heard.current ? null : "unheard");
+          }, 150);
         };
         try {
           r.start();
@@ -167,29 +184,37 @@ export function useListen(lang: SpeakLang, onText: (text: string) => void) {
     [finish, lang, watchSilence],
   );
 
-  const stop = useCallback(() => {
-    if (!wanted.current) return;
-    finish(heard.current || !live.current ? null : "unheard");
-    rec.current?.stop();
-  }, [finish]);
-
   const cancel = useCallback(() => {
     finish(null);
-    if (rec.current) rec.current.onresult = null;
     rec.current?.abort();
   }, [finish]);
 
+  /** The last words arrive a moment after the tap, so `listening` ends only when they are in. */
+  const stop = useCallback(() => {
+    if (!wanted.current) return;
+    if (!live.current) return cancel();
+    wanted.current = false;
+    setSilent(false);
+    setFinishing(true);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      finish(heard.current ? null : "unheard");
+      rec.current?.abort();
+    }, LAST_WORDS_MS);
+    rec.current?.stop();
+  }, [cancel, finish]);
+
   useEffect(
     () => () => {
+      turn.current = 0;
       wanted.current = false;
       clearTimeout(timer.current);
-      if (rec.current) rec.current.onresult = null;
       rec.current?.abort();
     },
     [],
   );
 
-  return { listening, asking, allowed, silent, problem, start, stop, cancel };
+  return { listening, asking, finishing, allowed, silent, problem, start, stop, cancel };
 }
 
 /** Reads a question aloud. canSpeak is false when the device has no voice for the language. */

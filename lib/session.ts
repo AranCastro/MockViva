@@ -89,6 +89,8 @@ export function skip(s: Session, pack: Pack): Session {
 export function notHeard(s: Session, pack: Pack): Session {
   const q = currentQuestion(s, pack);
   const answered = (s.turns[q.id]?.answers.length ?? 0) > 0;
+  // Nothing new was heard, so the old answer and its marks stay.
+  if (s.again && !answered) return cancelAgain(s);
   return advance(withTurn(s, q, { outcome: answered ? "answered" : "unheard" }), pack);
 }
 

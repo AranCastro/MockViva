@@ -7,7 +7,8 @@ back with remarks in the margin.
 This is the **stage 0 demo**. It runs on one sample report and one sample resume.
 Students can speak or type. The browser turns speech into text, so speaking needs
 Chrome or Safari, an https address (or localhost) and permission for the microphone.
-There is no AI, sign-in, payment or server storage yet. Answers stay on the device.
+Some browsers send the sound to their own online service for this; the app never
+receives it. There is no AI, sign-in, payment or server storage yet. Answers stay on the device.
 
 ## Run it
 
@@ -32,11 +33,11 @@ Then open http://localhost:3000.
 |---|---|
 | Sample report and its questions | `content/viva.ts` |
 | Sample resume, job post and questions | `content/interview.ts` |
+| Tanglish and spoken spellings, and "I did not ..." answers | `lib/heard.ts` |
 | Any word on screen, English or Tamil | `lib/words.ts` |
 | Marks and what counts as a good answer | `lib/marking.ts` |
 | Hints and follow-ups | `lib/session.ts` |
 | Browser speech, to be replaced by Sarvam | `lib/speech.ts` |
-| English terms that speech returns in Tamil letters | `lib/heard.ts` |
 | Colours and layout | `app/globals.css` |
 
 The study, person and job post in the samples are invented. The three works cited

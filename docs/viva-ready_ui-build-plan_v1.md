@@ -48,6 +48,9 @@ student can finish on a phone without help.
 | "Think first" gives 30 seconds and a three-line plan | A short pause gives a better answer than a rushed one |
 | Answering again shows what the last answer left out | The student knows what to improve before speaking |
 | English terms heard in Tamil letters are matched to English | A spoken answer must earn the same marks as a typed one |
+| "I did not do it" earns nothing, and a different accuracy figure is questioned | Naming a term must not earn the mark for using it |
+| An unfinished session is offered before a new one replaces it | Starting again must not delete answers by surprise |
+| An answer not given yet is saved | Pausing or reloading loses nothing |
 | Recognised speech can be corrected before it is given | Wrong recognition must not cost marks |
 | "Answer this again" shows old and new marks | Improvement is visible |
 
@@ -55,6 +58,8 @@ student can finish on a phone without help.
 
 - `content/`: sample packs. Replace these files to change the sample report.
 - `lib/marking.ts`, `lib/session.ts`: pure rules for marks, hints and follow-ups, with tests.
+- `lib/heard.ts`: reads Tamil, Tanglish and spoken spellings, and leaves out what the student says was not done.
+- `lib/saved.ts`: checks saved answers when they are read, and leaves out damaged ones.
 - `lib/store.ts`: answers saved on the device, so a refresh or lost connection loses nothing.
 - `components/`, `app/[mode]/`: screens, shared by both modes.
 

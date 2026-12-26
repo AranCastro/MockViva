@@ -17,6 +17,10 @@ export type Ask = Record<AskLang, string>;
 export interface KeyPoint {
   label: Text;
   match: RegExp[];
+  /** The point is not earned when the answer also says this. */
+  not?: RegExp;
+  /** "I did not ..." can be the point itself, as when naming a limit. */
+  denialCounts?: true;
 }
 
 export interface Question {
@@ -33,8 +37,8 @@ export interface Question {
   /** How many key points earn full marks. */
   need: number;
   followUp: Ask;
-  /** An answer that disagrees with the page. */
-  conflict?: { match: RegExp; right: RegExp; ask: Ask; remark: Text };
+  /** The accuracy on the page, in percent. An answer that gives another figure disagrees with it. */
+  conflict?: { accuracy: number; ask: Ask; remark: Text };
   weak: Text;
   good: Text;
   /** A better answer, using only facts in the file. */
@@ -102,6 +106,8 @@ export interface Session {
   voice: boolean;
   /** Set on the microphone screen. Until then it follows the question language. */
   speakLang?: SpeakLang;
+  /** An answer not given yet, and the question it belongs to. */
+  draft?: { at: string; text: string };
   seconds: number;
   finished: boolean;
   /** Question being answered again from the report, with the old answer kept safe. */

@@ -36,12 +36,12 @@ describe("English terms heard as Tamil letters", () => {
     ["ஓவர்லாப்", "overlap"],
     ["சூப்பர்வைசர்", "supervisor"],
   ])("reads %s as %s", (heard, english) => {
-    expect(withEnglishTerms(heard).replace(/\s+/g, " ")).toContain(english);
+    expect(withEnglishTerms(heard)).toContain(english);
   });
 
   it("leaves ordinary Tamil and English alone", () => {
     const plain = "நான் புள்ளிகளை தனியா வெச்சு சரிபார்த்தேன், மழை வந்தது, பாலம் கட்டினாங்க";
-    expect(withEnglishTerms(plain)).toBe(`${plain} ${plain}`);
+    expect(withEnglishTerms(plain)).toBe(`${plain}. ${plain}`);
     expect(withEnglishTerms("I kept points aside")).toBe("I kept points aside");
   });
 });

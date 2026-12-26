@@ -15,6 +15,9 @@ import { SourceSheet } from "./SourceSheet";
 import { ThinkPlan } from "./ThinkPlan";
 import { useSession } from "./useSession";
 
+/** Shorter than the time it takes to read the new button. */
+const DOUBLE_TAP_MS = 700;
+
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
 
 export function LiveSession({ mode }: { mode: Mode }) {
@@ -44,9 +47,11 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
   const page = pack.pages.find((p) => p.id === q.pageId)!;
 
   const [lang, setLang] = useState<AskLang>(session.askLang);
-  const [text, setText] = useState("");
+  // An answer not given yet is kept with the session, so leaving or reloading does not lose it.
+  const at = `${q.id}-${session.prompt}`;
+  const [text, setText] = useState(session.draft?.at === at ? session.draft.text : "");
   const [emptyTap, setEmptyTap] = useState(false);
-  const [spoke, setSpoke] = useState(false);
+  const [spoke, setSpoke] = useState(session.voice && text !== "");
   const [think, setThink] = useState<"no" | "yes" | "over">("no");
   const [showPage, setShowPage] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -54,7 +59,7 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
 
   const canListen = useCanListen();
   const voice = session.voice && canListen;
-  const { listening, asking, allowed, silent, problem, start, stop, cancel } = useListen(speakLang(session), setText);
+  const { listening, asking, finishing, allowed, silent, problem, start, stop, cancel } = useListen(speakLang(session), (heard) => write(heard));
   const { canSpeak, speak, hush } = useSpeak();
   const heading = useRef<HTMLHeadingElement>(null);
   const help = useRef<HTMLDivElement>(null);
@@ -93,17 +98,32 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
   // "Listening" and any problem must be seen above the button.
   useEffect(() => {
     if (listening || problem) help.current?.scrollIntoView({ block: "nearest" });
-  }, [listening, problem]);
+  }, [listening, finishing, problem]);
+
+  // "Tap when finished" turns into "Give this answer". A second tap in a hurry must not give it.
+  const stoppedAt = useRef(0);
+  useEffect(() => {
+    if (!listening) return;
+    return () => {
+      stoppedAt.current = performance.now();
+    };
+  }, [listening]);
 
   const thought = useCallback(() => setThink((v) => (v === "yes" ? "over" : v)), []);
+
+  const write = (words: string) => {
+    setText(words);
+    saveSession({ ...session, draft: { at, text: words }, seconds });
+  };
 
   const move = (next: Session) => {
     cancel();
     hush();
-    saveSession({ ...next, seconds });
+    saveSession({ ...next, draft: undefined, seconds });
   };
 
   const give = () => {
+    if (stoppedAt.current && performance.now() - stoppedAt.current < DOUBLE_TAP_MS) return;
     if (!text.trim()) return setEmptyTap(true);
     move(answer(session, pack, text));
   };
@@ -225,13 +245,15 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
             aria-describedby="answer-help"
             placeholder={t(voice ? "speakHere" : "typeHere")}
             onChange={(e) => {
-              setText(e.target.value);
+              write(e.target.value);
               setEmptyTap(false);
               thought();
             }}
           />
           <div id="answer-help" ref={help} className="help" aria-live="polite">
-            {listening ? (
+            {finishing ? (
+              <p>{t("finishing")}</p>
+            ) : listening ? (
               asking ? (
                 !allowed && <p>{t("micAsking")}</p>
               ) : silent ? (
@@ -242,7 +264,7 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
             ) : problem ? (
               <>
                 <MicProblem problem={problem} />
-                {problem === "unheard" && (
+                {problem === "unheard" && !text.trim() && !session.again && (
                   <button type="button" className="link" onClick={() => move(notHeard(session, pack))}>
                     {t("leaveUnmarked")}
                   </button>
@@ -260,7 +282,7 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
 
         <div className="dock">
           {listening ? (
-            <button type="button" className="btn btn-main" onClick={stop}>
+            <button type="button" className="btn btn-main" aria-disabled={finishing} onClick={stop}>
               {t("stop")}
             </button>
           ) : voice && !text.trim() ? (
