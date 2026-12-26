@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { interview } from "@/content/interview";
 import { viva } from "@/content/viva";
 import { countWords, markQuestion, markSession } from "@/lib/marking";
-import { answer, cancelAgain, dontKnow, lastTime, newSession, notHeard, skip, speakLang, startAgain } from "@/lib/session";
+import { answer, cancelAgain, dontKnow, lastTime, newSession, notHeard, skip, speakLang, reportOf, startAgain } from "@/lib/session";
 import type { Pack, Session, Turn } from "@/lib/types";
 
 const settings = { level: "pg", style: "normal", askLang: "tg" } as const;
@@ -215,4 +215,21 @@ it("keeps the old answer when the new one is not heard", () => {
   expect(after.turns.accuracy).toEqual(s.turns.accuracy);
   expect(markSession(viva, after).total).toBe(markSession(viva, s).total);
   expect(after).toMatchObject({ finished: true, again: null, backTo: "accuracy" });
+});
+
+describe("the report while one question is answered again", () => {
+  const all = Object.fromEntries(viva.questions.map((x) => [x.id, said(x.say!.en)]));
+  const done: Session = { ...start(viva), finished: true, turns: { ...all, accuracy: said("Software gave that value to me.") } };
+
+  it("stays, with the old marks", () => {
+    const shown = reportOf(startAgain(done, viva, "accuracy"))!;
+    expect(shown.finished).toBe(true);
+    expect(markSession(viva, shown).total).toBe(markSession(viva, done).total);
+  });
+  it("is the finished session itself when nothing is being answered again", () => {
+    expect(reportOf(done)).toBe(done);
+  });
+  it("is not there before the first ten answers are done", () => {
+    expect(reportOf(start(viva))).toBeNull();
+  });
 });

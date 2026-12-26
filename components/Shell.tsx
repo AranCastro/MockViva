@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { type ReactNode, useEffect, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { deleteAnswers, setUi, useApp } from "@/lib/store";
 import { useWords } from "@/lib/words";
 
@@ -65,10 +65,7 @@ export function Shell({
   wide?: boolean;
   home?: boolean;
 }) {
-  const { ui, t } = useWords();
-  useEffect(() => {
-    document.documentElement.lang = ui;
-  }, [ui]);
+  const { t } = useWords();
   return (
     <div className={`shell${wide ? " shell-wide" : ""}${home ? " shell-home" : ""}`}>
       <header className="top">

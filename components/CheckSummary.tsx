@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { packs } from "@/content";
-import { newSession } from "@/lib/session";
+import { newSession, reportOf } from "@/lib/session";
 import { saveSession, useApp, useReady } from "@/lib/store";
 import type { AskLang, Level, Mode, Style } from "@/lib/types";
 import { askLangs, leadIns, styles, useWords } from "@/lib/words";
@@ -27,7 +27,8 @@ export function CheckSummary({ mode }: { mode: Mode }) {
   // Starting again replaces the saved session, so say so and offer to continue it.
   const old = useApp().sessions[mode];
   const saved = useReady() ? old : undefined;
-  const begun = saved && !saved.finished && (saved.index > 0 || Object.keys(saved.turns).length > 0 || Boolean(saved.draft?.text.trim()));
+  const report = saved && reportOf(saved);
+  const begun = saved && !report && (saved.index > 0 || Object.keys(saved.turns).length > 0 || Boolean(saved.draft?.text.trim()));
   const begin = () => {
     saveSession(newSession(mode, { level, style, askLang, corrections }));
     router.push(`/${mode}/ready`);
@@ -42,7 +43,7 @@ export function CheckSummary({ mode }: { mode: Mode }) {
           <p>{t("unfinishedLine")}</p>
         </div>
       ) : (
-        saved?.finished && <p className="unfinished">{t("replacesReport")}</p>
+        report && <p className="unfinished">{t("replacesReport")}</p>
       )}
       <p className="lead">{t("checkLine")}</p>
 

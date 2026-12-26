@@ -40,5 +40,9 @@ Then open http://localhost:3000.
 | Browser speech, to be replaced by Sarvam | `lib/speech.ts` |
 | Colours and layout | `app/globals.css` |
 
+Tests and the production build run on GitHub for every pull request and every change to
+`main` (`.github/workflows/test.yml`). Security headers are in `next.config.ts`. Link previews
+use the site address that Netlify gives the build as `URL`; on another host, set `URL` yourself.
+
 The study, person and job post in the samples are invented. The three works cited
 in the sample report are real. See `docs/viva-ready_ui-build-plan_v1.md` for scope and decisions.

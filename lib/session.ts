@@ -110,6 +110,9 @@ export function startAgain(s: Session, pack: Pack, id: string): Session {
   };
 }
 
+/** The session to show as a report. While one question is answered again, the old answer still counts. */
+export const reportOf = (s: Session): Session | null => (s.finished ? s : s.again ? cancelAgain(s) : null);
+
 /** Leaving without a new answer puts the old one back. */
 export function cancelAgain(s: Session): Session {
   if (!s.again) return s;
