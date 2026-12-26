@@ -189,7 +189,13 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
         <div className="ask-tools">
           <p className="who">{label}</p>
           {speakable && (
-            <button type="button" className="link" onClick={() => speak(prompt, lang)}>
+            <button
+              type="button"
+              className="link"
+              // An open microphone would write the examiner's words into the answer.
+              aria-disabled={listening}
+              onClick={() => !listening && speak(prompt, lang)}
+            >
               {t("repeat")}
             </button>
           )}

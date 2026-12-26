@@ -51,6 +51,8 @@ student can finish on a phone without help.
 | "I did not do it" earns nothing, and a different accuracy figure is questioned | Naming a term must not earn the mark for using it |
 | An unfinished session is offered before a new one replaces it | Starting again must not delete answers by surprise |
 | An answer not given yet is saved | Pausing or reloading loses nothing |
+| The report stays open to read while one question is answered again | A finished report must not seem lost |
+| Text follows the browser's text size; very large text gets its own layout | Readers who need large text must reach every word and button |
 | Recognised speech can be corrected before it is given | Wrong recognition must not cost marks |
 | "Answer this again" shows old and new marks | Improvement is visible |
 

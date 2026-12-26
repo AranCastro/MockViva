@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { packs } from "@/content";
 import { type SessionMark, markSession, share, weakest } from "@/lib/marking";
-import { startAgain } from "@/lib/session";
+import { reportOf, startAgain } from "@/lib/session";
 import { saveSession } from "@/lib/store";
 import type { Mode, Pack } from "@/lib/types";
 import { useWords } from "@/lib/words";
@@ -57,12 +57,14 @@ function strongAndWeak(pack: Pack, r: SessionMark) {
 
 export function MarkedReport({ mode }: { mode: Mode }) {
   const { t, x, ui } = useWords();
-  const { session, ready } = useSession(mode, false);
+  const { session: saved, ready } = useSession(mode, false);
+  const session = saved && reportOf(saved);
+  const open = saved?.again?.id;
   const router = useRouter();
   const [copied, setCopied] = useState(false);
   const viva = mode === "viva";
 
-  const finished = Boolean(session?.finished);
+  const finished = Boolean(session);
   useEffect(() => {
     if (!finished) return;
     // A box in the marks grid may point inside a folded answer: unfold it first.
@@ -84,13 +86,13 @@ export function MarkedReport({ mode }: { mode: Mode }) {
   }, [finished]);
 
   if (!ready) return <Shell back="/">{null}</Shell>;
-  if (!session?.finished)
+  if (!session)
     return (
       <Shell back="/">
         <h1>{t("noReport")}</h1>
         <p className="lead">{t("noReportLine")}</p>
-        <Link className="btn btn-main" href={session ? `/${mode}/session` : `/${mode}`}>
-          {t(session ? (viva ? "continueViva" : "continueInterview") : viva ? "startViva" : "startInterview")}
+        <Link className="btn btn-main" href={saved ? `/${mode}/session` : `/${mode}`}>
+          {t(saved ? (viva ? "continueViva" : "continueInterview") : viva ? "startViva" : "startInterview")}
         </Link>
       </Shell>
     );
@@ -102,7 +104,8 @@ export function MarkedReport({ mode }: { mode: Mode }) {
   const title = session.corrections.title?.trim() || pack.title;
 
   const again = (id: string) => {
-    saveSession(startAgain(session, pack, id));
+    // The question already open keeps what has been written for it.
+    if (id !== open) saveSession(startAgain(session, pack, id));
     router.push(`/${mode}/session`);
   };
 
@@ -121,6 +124,12 @@ export function MarkedReport({ mode }: { mode: Mode }) {
 
   return (
     <Shell back="/" wide>
+      {open && (
+        <div className="unfinished">
+          <p>{t("openAgain", pack.questions.findIndex((q) => q.id === open) + 1)}</p>
+          <Link href={`/${mode}/session`}>{t("backToIt")}</Link>
+        </div>
+      )}
       <section className="front" aria-labelledby="front-title">
         <div className="front-head">
           <div>

@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { packs } from "@/content";
 import { markQuestion } from "@/lib/marking";
+import { reportOf } from "@/lib/session";
 import { useApp } from "@/lib/store";
 import type { Mode, Turn } from "@/lib/types";
 import { useWords } from "@/lib/words";
@@ -24,7 +25,7 @@ export function Home() {
   const saved = (mode: Mode) => {
     const s = sessions[mode];
     if (!s) return null;
-    if (s.finished)
+    if (reportOf(s))
       return (
         <Link className="saved" href={`/${mode}/report`}>
           {t("lastReport")}
