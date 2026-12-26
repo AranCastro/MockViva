@@ -43,6 +43,11 @@ student can finish on a phone without help.
 | "See page 22" during the session; page stays open on a computer | Students hold their own report in a real viva |
 | Settings change a sample question at once | "Strict" and "Tanglish" mean little without an example |
 | The three free questions count towards the ten | Nobody answers the same question twice |
+| Microphone is asked for before question 1, with steps to turn it on if blocked | Speaking is the real skill, so the free questions should use it |
+| Student chooses the language they will speak, apart from the question language | An English question may be answered in Tamil |
+| "Think first" gives 30 seconds and a three-line plan | A short pause gives a better answer than a rushed one |
+| Answering again shows what the last answer left out | The student knows what to improve before speaking |
+| English terms heard in Tamil letters are matched to English | A spoken answer must earn the same marks as a typed one |
 | Recognised speech can be corrected before it is given | Wrong recognition must not cost marks |
 | "Answer this again" shows old and new marks | Improvement is visible |
 

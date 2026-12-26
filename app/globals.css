@@ -1286,6 +1286,54 @@ textarea::placeholder {
   padding: var(--s3) var(--s4);
   background: var(--blue-wash);
 }
+/* The student's own plan, and what the last answer left out. */
+.plan {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin-top: var(--s3);
+  padding: var(--s2) var(--s4);
+  background: var(--blue-wash);
+  font-size: 15px;
+}
+.plan h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+.plan-time {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.plan .steps {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.plan-line {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--blue);
+  transform-origin: 0 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .plan-line {
+    transition: transform 1s linear;
+  }
+}
+.steps {
+  margin-top: var(--s1);
+  padding-left: 1.3em;
+  line-height: 1.45;
+}
+ol.steps {
+  list-style: decimal;
+}
+ul.steps {
+  list-style: disc;
+}
+.plan ~ .answer textarea {
+  min-height: 112px;
+}
 .ask-tools {
   display: flex;
   flex-wrap: wrap;
@@ -1349,9 +1397,16 @@ textarea::placeholder {
     repeating-linear-gradient(transparent 0 33px, #dcdcdc 33px 34px) 0 5px local,
     var(--paper);
 }
-.answer label {
-  display: block;
+.answer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--s1);
+}
+.answer-head .link {
+  margin: 0;
+}
+.answer label {
   font-size: 14px;
   font-weight: 500;
   color: var(--soft);
@@ -1360,6 +1415,8 @@ textarea::placeholder {
   min-height: 52px;
   padding-top: var(--s2);
   font-size: 15px;
+  /* Clear of the button when scrolled into view. */
+  scroll-margin-bottom: 150px;
 }
 .listening {
   display: flex;

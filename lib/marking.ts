@@ -1,3 +1,4 @@
+import { withEnglishTerms } from "./heard";
 import type { KeyPoint, Pack, Question, Session, Turn } from "./types";
 
 /**
@@ -38,7 +39,8 @@ const mentions = (point: KeyPoint, text: string) => point.match.some((re) => re.
 export function disagrees(q: Question, answers: string[]): boolean {
   if (!q.conflict || answers.length === 0) return false;
   const { match, right } = q.conflict;
-  return answers.some((a) => match.test(a)) && !right.test(answers[answers.length - 1]);
+  const heard = answers.map(withEnglishTerms);
+  return heard.some((a) => match.test(a)) && !right.test(heard[heard.length - 1]);
 }
 
 export function markQuestion(question: Question, turn: Turn | undefined): QuestionMark {
@@ -51,7 +53,8 @@ export function markQuestion(question: Question, turn: Turn | undefined): Questi
     return { ...base, marks: 0, verdict: "skipped", found: [], missed: question.points };
 
   const text = said.join(" ");
-  const found = question.points.filter((p) => mentions(p, text));
+  const terms = withEnglishTerms(text);
+  const found = question.points.filter((p) => mentions(p, terms));
   const missed = question.points.filter((p) => !found.includes(p));
   const conflict = disagrees(question, said);
 

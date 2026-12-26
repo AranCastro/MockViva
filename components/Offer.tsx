@@ -54,7 +54,7 @@ export function Offer({ mode }: { mode: Mode }) {
           className="btn btn-main"
           onClick={() => {
             saveSession({ ...session, unlocked: true });
-            router.push(`/${mode}/ready`);
+            router.push(`/${mode}/session`);
           }}
         >
           {t("goOn")}

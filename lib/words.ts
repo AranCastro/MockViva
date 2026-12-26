@@ -1,7 +1,7 @@
 "use client";
 import { useApp } from "./store";
 import { keepSuffixes } from "./tamil";
-import type { AskLang, Style, Text } from "./types";
+import type { AskLang, SpeakLang, Style, Text } from "./types";
 
 /** Every word on screen, English and Tamil side by side, for reading aloud before launch. */
 export const words = keepSuffixes({
@@ -68,18 +68,36 @@ export const words = keepSuffixes({
   inEnglish: { en: "Ask in English", ta: "Ask in English" },
   yourAnswer: { en: "Your answer", ta: "உங்க பதில்" },
   typeHere: { en: "Type as you would speak", ta: "பேசுற மாதிரியே type பண்ணுங்க" },
+  useVoice: { en: "Speak instead", ta: "பேசி சொல்றேன்" },
   speakHere: { en: "Your words will appear here. You can also type.", ta: "நீங்க பேசுறது இங்க வரும். Type-உம் பண்ணலாம்." },
   empty: { en: "Type an answer first, or tap “I don’t know”.", ta: "முதல்ல பதில் type பண்ணுங்க, இல்லன்னா “தெரியலை”-ஐ தட்டுங்க." },
   give: { en: "Give this answer", ta: "இந்த பதிலை கொடு" },
   speak: { en: "Speak your answer", ta: "பேசி பதில் சொல்லுங்க" },
   stop: { en: "Tap when finished", ta: "முடிஞ்சதும் தட்டுங்க" },
-  speakMore: { en: "Speak again", ta: "மறுபடி பேசுங்க" },
+  speakMore: { en: "Add more", ta: "இன்னும் சொல்றேன்" },
+  startOver: { en: "Start over", ta: "முதல்ல இருந்து சொல்றேன்" },
+  thinkFirst: { en: "Think first", ta: "முதல்ல யோசிக்கிறேன்" },
+  plan: { en: "Plan your answer", ta: "பதிலை plan பண்ணுங்க" },
+  plan1: { en: "Give the answer in one line.", ta: "பதிலை ஒரே வரியில சொல்லுங்க." },
+  plan2Viva: { en: "Give the reason or the number.", ta: "காரணம் அல்லது number சொல்லுங்க." },
+  plan3Viva: { en: "Say where it is in your report.", ta: "Report-ல அது எங்க இருக்குன்னு சொல்லுங்க." },
+  plan2Interview: { en: "Give one example of your own work.", ta: "நீங்க செஞ்ச ஒரு example சொல்லுங்க." },
+  plan3Interview: { en: "Say what came of it.", ta: "அதனால என்ன கிடைச்சுதுன்னு சொல்லுங்க." },
+  planOver: { en: "Start your answer now. The plan stays here.", ta: "இப்போ பதில் சொல்லுங்க. Plan இங்கயே இருக்கும்." },
+  lastWrong: { en: "Last time", ta: "போன தடவை" },
+  lastTime: { en: "Last time you left out", ta: "போன தடவை விட்டது" },
   listening: { en: "Listening", ta: "கேட்டுக்கிட்டு இருக்கேன்" },
   checkHeard: { en: "Is this what you said? Correct it if a word is wrong.", ta: "நீங்க சொன்னது இதுதானா? தப்பா இருந்தா மாத்துங்க." },
   silent: { en: "Take your time. You can hear the question again or skip it.", ta: "அவசரம் இல்லை. கேள்வியை மறுபடி கேட்கலாம், இல்லன்னா skip பண்ணலாம்." },
   unheard: { en: "Not heard clearly. Speak again, or type your answer.", ta: "சரியா கேட்கலை. மறுபடி பேசுங்க, இல்லன்னா type பண்ணுங்க." },
   leaveUnmarked: { en: "Leave this question unmarked", ta: "இந்த கேள்விக்கு mark வேண்டாம்" },
-  micBlocked: { en: "Allow the microphone in your browser, or type your answers.", ta: "Mic-க்கு அனுமதி கொடுங்க, இல்லன்னா type பண்ணுங்க." },
+  micAsking: { en: "Your browser will ask for the microphone. Choose Allow.", ta: "Browser mic-க்கு அனுமதி கேக்கும். Allow-ஐ தட்டுங்க." },
+  micBlocked: { en: "The microphone is blocked. Type your answers, or turn it on:", ta: "Mic block ஆயிருக்கு. Type பண்ணுங்க, இல்லன்னா இப்படி on பண்ணுங்க:" },
+  micStep1: { en: "Tap the icon beside the web address.", ta: "Web address பக்கத்துல இருக்கிற icon-ஐ தட்டுங்க." },
+  micStep2: { en: "Open the permissions and allow the microphone.", ta: "Permissions-ஐ open பண்ணி microphone-க்கு Allow கொடுங்க." },
+  micStep3: { en: "Come back here and try again.", ta: "இங்க திரும்பி வந்து மறுபடி try பண்ணுங்க." },
+  micNone: { en: "No microphone was found. Connect one, or type your answers.", ta: "Mic எதுவும் இல்லை. ஒண்ணு connect பண்ணுங்க, இல்லன்னா type பண்ணுங்க." },
+  micNoLang: { en: "This browser cannot listen in this language. Choose the other language, or type your answers.", ta: "இந்த browser-க்கு இந்த மொழி கேட்காது. வேற மொழி choose பண்ணுங்க, இல்லன்னா type பண்ணுங்க." },
   noNet: { en: "Your answers are saved. Speaking needs the internet, so type for now.", ta: "உங்க பதில்கள் save ஆயிடுச்சு. பேச net வேணும், இப்போதைக்கு type பண்ணுங்க." },
   dontKnow: { en: "I don’t know", ta: "தெரியலை" },
   skip: { en: "Skip", ta: "Skip" },
@@ -87,6 +105,7 @@ export const words = keepSuffixes({
   paused: { en: "Paused", ta: "நிறுத்தி வெச்சிருக்கு" },
   pausedLine: { en: "Your answers are saved on this device.", ta: "உங்க பதில்கள் இந்த device-ல save ஆயிடுச்சு." },
   resume: { en: "Continue", ta: "தொடருங்க" },
+  changeVoice: { en: "Microphone and language", ta: "Mic, பேசுற மொழி" },
   leave: { en: "Leave for now", ta: "இப்போதைக்கு வெளிய போங்க" },
   keepOld: { en: "Keep my old answer", ta: "பழைய பதிலே இருக்கட்டும்" },
   close: { en: "Close", ta: "மூடு" },
@@ -103,11 +122,13 @@ export const words = keepSuffixes({
 
   readyTitle: { en: "How will you answer?", ta: "எப்படி பதில் சொல்லப் போறீங்க?" },
   readyLine: { en: "Speaking is closer to the real thing. You can switch at any question.", ta: "பேசுறது தான் உண்மையான viva மாதிரி. எப்போ வேணும்னாலும் மாத்தலாம்." },
+  speakIn: { en: "I will speak in", ta: "நான் பேசப் போற மொழி" },
+  micAllow: { en: "Allow the microphone", ta: "Mic-க்கு அனுமதி கொடுங்க" },
+  micAgain: { en: "Try the microphone again", ta: "Mic-ஐ மறுபடி try பண்ணுங்க" },
   micTest: { en: "Test my microphone", ta: "Mic-ஐ test பண்ணுங்க" },
   micSay: { en: "Say your name and your subject.", ta: "உங்க பேரும் subject-உம் சொல்லுங்க." },
   micWords: { en: "Your words will appear here.", ta: "நீங்க பேசுறது இங்க வரும்." },
   micHeard: { en: "I heard", ta: "எனக்கு கேட்டது" },
-  micGood: { en: "Start speaking", ta: "பேச ஆரம்பிங்க" },
   willType: { en: "I will type", ta: "நான் type பண்றேன்" },
   noVoice: { en: "This browser cannot turn speech into text. Use Chrome on Android, or type your answers.", ta: "இந்த browser-ல பேச்சை text-ஆ மாத்த முடியாது. Android Chrome use பண்ணுங்க, இல்லன்னா type பண்ணுங்க." },
   voicePrivacy: { en: "In this demo, your browser’s own speech service turns your voice into text. Viva Ready does not keep the sound.", ta: "இந்த demo-ல உங்க browser-ஓட speech service உங்க குரலை text-ஆ மாத்துது. Viva Ready சத்தத்தை save பண்ணாது." },
@@ -162,6 +183,11 @@ export const styles: { id: Style; label: Text }[] = [
 export const askLangs: { id: AskLang; label: string }[] = [
   { id: "ta", label: "தமிழ்" },
   { id: "tg", label: "Tanglish" },
+  { id: "en", label: "English" },
+];
+
+export const speakLangs: { id: SpeakLang; label: string }[] = [
+  { id: "ta", label: "தமிழ் / Tanglish" },
   { id: "en", label: "English" },
 ];
 

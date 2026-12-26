@@ -6,35 +6,8 @@ import { newSession } from "@/lib/session";
 import { saveSession } from "@/lib/store";
 import type { AskLang, Level, Mode, Style } from "@/lib/types";
 import { askLangs, leadIns, styles, useWords } from "@/lib/words";
+import { Choice } from "./Choice";
 import { Dock, Shell } from "./Shell";
-
-function Choice<T extends string>({
-  legend,
-  name,
-  options,
-  value,
-  onChange,
-}: {
-  legend: string;
-  name: string;
-  options: { id: T; label: string }[];
-  value: T;
-  onChange: (v: T) => void;
-}) {
-  return (
-    <fieldset className="segments">
-      <legend>{legend}</legend>
-      <div>
-        {options.map((o) => (
-          <label key={o.id}>
-            <input type="radio" name={name} checked={o.id === value} onChange={() => onChange(o.id)} />
-            <span>{o.label}</span>
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-}
 
 export function CheckSummary({ mode }: { mode: Mode }) {
   const { t, x, ui } = useWords();
@@ -122,10 +95,10 @@ export function CheckSummary({ mode }: { mode: Mode }) {
           className="btn btn-main"
           onClick={() => {
             saveSession(newSession(mode, { level, style, askLang, corrections }));
-            router.push(`/${mode}/session`);
+            router.push(`/${mode}/ready`);
           }}
         >
-          {t("ask3")}
+          {t("resume")}
         </button>
       </Dock>
     </Shell>

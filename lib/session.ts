@@ -1,5 +1,5 @@
-import { countWords, disagrees, markQuestion } from "./marking";
-import type { Mode, Pack, Question, Session, Turn } from "./types";
+import { countWords, disagrees, markQuestion, type QuestionMark } from "./marking";
+import type { Mode, Pack, Question, Session, SpeakLang, Turn } from "./types";
 
 /** Pure rules for what happens after each answer. Plan section 4.3. */
 
@@ -31,6 +31,12 @@ export function newSession(
 const emptyTurn = (): Turn => ({ answers: [], followedUp: null, hinted: false, outcome: "open" });
 
 export const currentQuestion = (s: Session, pack: Pack): Question => pack.questions[s.index];
+
+export const speakLang = (s: Session): SpeakLang => s.speakLang ?? (s.askLang === "en" ? "en" : "ta");
+
+/** How the old answer was marked, to show while the same question is answered again. */
+export const lastTime = (s: Session, pack: Pack): QuestionMark | null =>
+  s.again ? markQuestion(currentQuestion(s, pack), s.again.turn) : null;
 
 export const needsUnlock = (s: Session) =>
   !s.unlocked && !s.finished && !s.again && s.index >= FREE_QUESTIONS;

@@ -1,16 +1,18 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { packs } from "@/content";
-import { answer, cancelAgain, currentQuestion, dontKnow, needsUnlock, notHeard, skip } from "@/lib/session";
+import { answer, cancelAgain, currentQuestion, dontKnow, lastTime, needsUnlock, notHeard, skip, speakLang } from "@/lib/session";
 import { useCanListen, useListen, useSpeak } from "@/lib/speech";
 import { saveSession } from "@/lib/store";
 import type { AskLang, Mode, Session } from "@/lib/types";
 import { leadIns, useWords } from "@/lib/words";
 import { Leaf } from "./Leaf";
 import { MicIcon } from "./MicIcon";
+import { Listening, MicProblem } from "./MicParts";
 import { Sheet } from "./Sheet";
 import { SourceSheet } from "./SourceSheet";
+import { ThinkPlan } from "./ThinkPlan";
 import { useSession } from "./useSession";
 
 const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
@@ -45,15 +47,18 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
   const [text, setText] = useState("");
   const [emptyTap, setEmptyTap] = useState(false);
   const [spoke, setSpoke] = useState(false);
+  const [think, setThink] = useState<"no" | "yes" | "over">("no");
   const [showPage, setShowPage] = useState(false);
   const [paused, setPaused] = useState(false);
   const [seconds, setSeconds] = useState(session.seconds);
 
   const canListen = useCanListen();
   const voice = session.voice && canListen;
-  const { listening, silent, problem, start, stop, cancel } = useListen(session.askLang, setText);
+  const { listening, asking, allowed, silent, problem, start, stop, cancel } = useListen(speakLang(session), setText);
   const { canSpeak, speak, hush } = useSpeak();
   const heading = useRef<HTMLHeadingElement>(null);
+  const help = useRef<HTMLDivElement>(null);
+  const old = lastTime(session, pack);
 
   const main = q.ask[lang];
   const prompt =
@@ -85,6 +90,13 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
     speak(`${lead} ${prompt}`, lang);
   }, [voice, speakable, speak, lead, prompt, lang]);
 
+  // "Listening" and any problem must be seen above the button.
+  useEffect(() => {
+    if (listening || problem) help.current?.scrollIntoView({ block: "nearest" });
+  }, [listening, problem]);
+
+  const thought = useCallback(() => setThink((v) => (v === "yes" ? "over" : v)), []);
+
   const move = (next: Session) => {
     cancel();
     hush();
@@ -96,11 +108,14 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
     move(answer(session, pack, text));
   };
 
-  const listen = () => {
+  const listen = (already: string) => {
     hush();
+    spokenOnce.current = true;
+    if (!session.voice) saveSession({ ...session, voice: true, seconds });
+    thought();
     setSpoke(true);
     setEmptyTap(false);
-    start(text);
+    start(already); // The old words stay until new ones are heard.
   };
 
   const pause = () => {
@@ -179,8 +194,28 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
             {q.quote}
           </span>
         </button>
+        {old && (old.conflict || old.missed.length > 0) && (
+          <section className="plan" aria-labelledby="last-title">
+            <h2 id="last-title">{t(old.conflict ? "lastWrong" : "lastTime")}</h2>
+            <ul className="steps">
+              {old.conflict && q.conflict ? (
+                <li>{x(q.conflict.remark)}</li>
+              ) : (
+                old.missed.map((p) => <li key={p.label.en}>{x(p.label)}</li>)
+              )}
+            </ul>
+          </section>
+        )}
+        {think !== "no" && <ThinkPlan mode={mode} over={think === "over"} paused={paused} onOver={thought} />}
         <div className="answer">
-          <label htmlFor="answer">{t("yourAnswer")}</label>
+          <div className="answer-head">
+            <label htmlFor="answer">{t("yourAnswer")}</label>
+            {canListen && !voice && !listening && !text.trim() && (
+              <button type="button" className="link" onClick={() => listen("")}>
+                {t("useVoice")}
+              </button>
+            )}
+          </div>
           <textarea
             id="answer"
             className="ruled"
@@ -192,27 +227,21 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
             onChange={(e) => {
               setText(e.target.value);
               setEmptyTap(false);
+              thought();
             }}
           />
-          <div id="answer-help" className="help" aria-live="polite">
+          <div id="answer-help" ref={help} className="help" aria-live="polite">
             {listening ? (
-              silent ? (
+              asking ? (
+                !allowed && <p>{t("micAsking")}</p>
+              ) : silent ? (
                 <p>{t("silent")}</p>
               ) : (
-                <p className="listening">
-                  <span className="bars" aria-hidden="true">
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                    <i />
-                  </span>
-                  {t("listening")}
-                </p>
+                <Listening />
               )
             ) : problem ? (
               <>
-                <p>{t(problem === "blocked" ? "micBlocked" : problem === "offline" ? "noNet" : "unheard")}</p>
+                <MicProblem problem={problem} />
                 {problem === "unheard" && (
                   <button type="button" className="link" onClick={() => move(notHeard(session, pack))}>
                     {t("leaveUnmarked")}
@@ -221,8 +250,10 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
               </>
             ) : emptyTap ? (
               <p>{t("empty")}</p>
+            ) : spoke && text ? (
+              <p>{t("checkHeard")}</p>
             ) : (
-              spoke && text && <p>{t("checkHeard")}</p>
+              think === "over" && !text && <p>{t("planOver")}</p>
             )}
           </div>
         </div>
@@ -233,7 +264,7 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
               {t("stop")}
             </button>
           ) : voice && !text.trim() ? (
-            <button type="button" className="btn btn-main" onClick={listen}>
+            <button type="button" className="btn btn-main" onClick={() => listen("")}>
               <MicIcon />
               {t("speak")}
             </button>
@@ -244,13 +275,25 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
           )}
           <div className="dock-more">
             {voice && !listening && text.trim() && (
-              <button type="button" className="link" onClick={listen}>
-                {t("speakMore")}
+              <>
+                <button type="button" className="link" onClick={() => listen(text)}>
+                  {t("speakMore")}
+                </button>
+                <button type="button" className="link" onClick={() => listen("")}>
+                  {t("startOver")}
+                </button>
+              </>
+            )}
+            {think === "no" && !listening && !text.trim() && (
+              <button type="button" className="link" onClick={() => setThink("yes")}>
+                {t("thinkFirst")}
               </button>
             )}
-            <button type="button" className="link" onClick={() => move(dontKnow(session, pack))}>
-              {t("dontKnow")}
-            </button>
+            {!text.trim() && !session.again && (
+              <button type="button" className="link" onClick={() => move(dontKnow(session, pack))}>
+                {t("dontKnow")}
+              </button>
+            )}
             {session.again ? (
               <button type="button" className="link" onClick={() => move(cancelAgain(session))}>
                 {t("keepOld")}
@@ -270,6 +313,11 @@ function Asking({ session, mode, turned }: { session: Session; mode: Mode; turne
       <Sheet open={paused} onClose={() => setPaused(false)} label={t("paused")} closeLabel={t("resume")}>
         <h2>{t("paused")}</h2>
         <p>{t("pausedLine")}</p>
+        {canListen && (
+          <button type="button" className="btn btn-line" onClick={() => router.push(`/${mode}/ready`)}>
+            {t("changeVoice")}
+          </button>
+        )}
         <button type="button" className="btn btn-line" onClick={() => router.push("/")}>
           {t("leave")}
         </button>

@@ -5,6 +5,8 @@ export const MODES: Mode[] = ["viva", "interview"];
 export type UiLang = "en" | "ta";
 /** Language the examiner asks in. "tg" is Tanglish. */
 export type AskLang = "en" | "tg" | "ta";
+/** Language the microphone listens for. Tamil also covers Tanglish. */
+export type SpeakLang = "en" | "ta";
 export type Style = "friendly" | "normal" | "strict";
 export type Level = "ug" | "pg" | "phd" | "hr" | "technical" | "mixed";
 
@@ -98,6 +100,8 @@ export interface Session {
   turns: Record<string, Turn>;
   unlocked: boolean;
   voice: boolean;
+  /** Set on the microphone screen. Until then it follows the question language. */
+  speakLang?: SpeakLang;
   seconds: number;
   finished: boolean;
   /** Question being answered again from the report, with the old answer kept safe. */

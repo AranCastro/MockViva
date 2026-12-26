@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { interview } from "@/content/interview";
 import { viva } from "@/content/viva";
 import { countWords, markQuestion, markSession } from "@/lib/marking";
-import { answer, cancelAgain, dontKnow, newSession, notHeard, skip, startAgain } from "@/lib/session";
+import { answer, cancelAgain, dontKnow, lastTime, newSession, notHeard, skip, speakLang, startAgain } from "@/lib/session";
 import type { Pack, Session, Turn } from "@/lib/types";
 
 const settings = { level: "pg", style: "normal", askLang: "tg" } as const;
@@ -62,6 +62,12 @@ describe("marking one answer", () => {
     expect(en.marks).toBe(accuracy.marks);
     expect(tg.marks).toBe(en.marks);
     expect(ta.marks).toBe(en.marks);
+  });
+
+  it("gives a spoken answer the same marks when its terms come back in Tamil letters", () => {
+    const r = markQuestion(accuracy, said("30% பாயிண்ட்ஸை தனியா வெச்சு கன்ஃபியூஷன் மேட்ரிக்ஸ் போட்டேன் சார்"));
+    expect(r.marks).toBe(accuracy.marks);
+    expect(markQuestion(accuracy, said("95 பர்சென்ட் accuracy வந்தது, test points-ல")).conflict).toBe(true);
   });
 
   it("marks a weak answer low and names what was missed", () => {
@@ -183,5 +189,21 @@ describe("marking a session", () => {
     let s = start(viva);
     for (let i = 0; i < 10; i++) s = notHeard(s, viva);
     expect(markSession(viva, s).total).toBeNull();
+  });
+});
+
+describe("speaking and improving", () => {
+  it("listens in the question language until the student chooses", () => {
+    expect(speakLang(newSession("viva", { ...settings, askLang: "en" }))).toBe("en");
+    expect(speakLang(start(viva))).toBe("ta");
+    expect(speakLang({ ...newSession("viva", { ...settings, askLang: "en" }), speakLang: "ta" })).toBe("ta");
+  });
+
+  it("remembers what the old answer left out, only while answering again", () => {
+    const s: Session = { ...start(viva), finished: true, turns: { accuracy: said("Software gave that value.") } };
+    expect(lastTime(s, viva)).toBeNull();
+    const again = startAgain(s, viva, "accuracy");
+    expect(lastTime(again, viva)!.missed.length).toBeGreaterThan(0);
+    expect(lastTime(cancelAgain(again), viva)).toBeNull();
   });
 });
