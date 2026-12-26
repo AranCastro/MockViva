@@ -1,0 +1,55 @@
+# Viva Ready: UI build plan, stage 0
+
+**Goal:** a working demo of every student-facing screen, for both modes, that a
+student can finish on a phone without help.
+
+## Scope
+
+| In | Out (later stages) |
+|---|---|
+| Home, add file, check summary, free questions, offer, voice check, session, marked report | Reading the student's own file |
+| One sample report and one sample resume | AI questions and AI marking |
+| Typed answers; spoken answers where the browser supports them | Sarvam speech, sign-in, payment, server storage |
+| English and Tamil screens; questions in English, Tanglish and Tamil | Consent tick boxes (nothing is sent anywhere yet, so there is nothing to consent to) |
+
+## Approaches considered
+
+1. **Clickable mock-up only.** Quick, but students cannot answer, so it cannot test the product.
+2. **Working demo on fixed sample content, with marking by key points.** *Chosen.* Students
+   can go through the whole flow, it costs nothing per user, and the screens carry
+   over unchanged when AI replies replace the sample content.
+3. **Full build with AI, speech and payment.** Needs accounts and keys, and should wait until
+   the questions have been judged useful.
+
+## Design direction
+
+- **Cover:** the home screen is a bound project report in rexine green with gold letters.
+- **Red pen:** remarks are drawn on the student's own page. Red is used for nothing else.
+- **Answer booklet:** the score is the marks grid from the front of an answer booklet.
+- Everything else is plain: one typeface family (Anek), one main action per screen.
+
+## Changes to the original wireframes
+
+| Change | Reason |
+|---|---|
+| Marks grid at the top of the report; each box opens its remark | The student finds the weak answer in one tap |
+| "See page 22" during the session; page stays open on a computer | Students hold their own report in a real viva |
+| Settings change a sample question at once | "Strict" and "Tanglish" mean little without an example |
+| The three free questions count towards the ten | Nobody answers the same question twice |
+| Recognised speech can be corrected before it is given | Wrong recognition must not cost marks |
+| "Answer this again" shows old and new marks | Improvement is visible |
+
+## Structure
+
+- `content/`: sample packs. Replace these files to change the sample report.
+- `lib/marking.ts`, `lib/session.ts`: pure rules for marks, hints and follow-ups, with tests.
+- `lib/store.ts`: answers saved on the device, so a refresh or lost connection loses nothing.
+- `components/`, `app/[mode]/`: screens, shared by both modes.
+
+## Rules the tests enforce
+
+- Every question points to a page, and its quoted words are found on that page.
+- Marks add up to 100 in both modes.
+- The same answer earns the same marks in English, Tamil and Tanglish.
+- A question that was not heard clearly is left out of the total.
+- At most two follow-ups in a session, and one hint per question.

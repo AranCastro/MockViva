@@ -1,0 +1,262 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { packs } from "@/content";
+import { answer, cancelAgain, currentQuestion, dontKnow, needsUnlock, notHeard, skip } from "@/lib/session";
+import { useCanListen, useListen, useSpeak } from "@/lib/speech";
+import { saveSession } from "@/lib/store";
+import type { AskLang, Mode, Session } from "@/lib/types";
+import { leadIns, useWords } from "@/lib/words";
+import { Sheet } from "./Sheet";
+import { SourceSheet } from "./SourceSheet";
+import { useSession } from "./useSession";
+
+const clock = (s: number) => `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+
+export function LiveSession({ mode }: { mode: Mode }) {
+  const { session } = useSession(mode);
+  const router = useRouter();
+  const go = !session ? null : session.finished ? `report${session.backTo ? `#q-${session.backTo}` : ""}` : needsUnlock(session) ? "unlock" : null;
+  useEffect(() => {
+    if (go) router.replace(`/${mode}/${go}`);
+  }, [go, mode, router]);
+
+  if (!session || go) return <div className="desk" aria-busy="true" />;
+  const q = currentQuestion(session, packs[mode]);
+  // A new key for each prompt clears the answer box and the microphone.
+  return <Asking key={`${q.id}-${session.prompt}`} session={session} mode={mode} />;
+}
+
+function Asking({ session, mode }: { session: Session; mode: Mode }) {
+  const { t, x, ui } = useWords();
+  const router = useRouter();
+  const pack = packs[mode];
+  const q = currentQuestion(session, pack);
+  const page = pack.pages.find((p) => p.id === q.pageId)!;
+
+  const [lang, setLang] = useState<AskLang>(session.askLang);
+  const [text, setText] = useState("");
+  const [emptyTap, setEmptyTap] = useState(false);
+  const [spoke, setSpoke] = useState(false);
+  const [showPage, setShowPage] = useState(false);
+  const [paused, setPaused] = useState(false);
+  const [seconds, setSeconds] = useState(session.seconds);
+
+  const canListen = useCanListen();
+  const voice = session.voice && canListen;
+  const { listening, silent, problem, start, stop, cancel } = useListen(session.askLang, setText);
+  const { canSpeak, speak, hush } = useSpeak();
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  const main = q.ask[lang];
+  const prompt =
+    session.prompt === "followup"
+      ? q.followUp[lang]
+      : session.prompt === "conflict" && q.conflict
+        ? q.conflict.ask[lang]
+        : main;
+  const lead = session.prompt === "question" ? leadIns[session.style][lang] : "";
+  const tamil = lang !== "en";
+  const speakable = canSpeak(lang);
+
+  useEffect(() => {
+    heading.current?.focus({ preventScroll: true });
+    window.scrollTo(0, 0);
+  }, []);
+
+  useEffect(() => {
+    if (paused) return;
+    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  // In a spoken session the examiner speaks first.
+  const spokenOnce = useRef(false);
+  useEffect(() => {
+    if (!voice || !speakable || spokenOnce.current) return;
+    spokenOnce.current = true;
+    speak(`${lead} ${prompt}`, lang);
+  }, [voice, speakable, speak, lead, prompt, lang]);
+
+  const move = (next: Session) => {
+    cancel();
+    hush();
+    saveSession({ ...next, seconds });
+  };
+
+  const give = () => {
+    if (!text.trim()) return setEmptyTap(true);
+    move(answer(session, pack, text));
+  };
+
+  const listen = () => {
+    hush();
+    setSpoke(true);
+    setEmptyTap(false);
+    start(text);
+  };
+
+  const pause = () => {
+    stop();
+    hush();
+    setPaused(true);
+    saveSession({ ...session, seconds });
+  };
+
+  const label =
+    session.prompt === "followup" || session.prompt === "conflict"
+      ? t("followUp")
+      : t(mode === "viva" ? "examiner" : "interviewer");
+
+  return (
+    <div className="desk">
+      <header className="desk-top">
+        <p className="count">{t("atQuestion", session.index + 1)}</p>
+        <p className="clock">
+          <span className="sr">{ui === "ta" ? "நேரம்" : "Time"} </span>
+          {clock(seconds)}
+        </p>
+        <button type="button" className="link" onClick={pause}>
+          {t("pause")}
+        </button>
+        <ol className="ticks" aria-hidden="true">
+          {pack.questions.map((p, i) => (
+            <li key={p.id} className={i < session.index ? "past" : i === session.index ? "now" : ""} />
+          ))}
+        </ol>
+      </header>
+
+      <aside className="desk-page" aria-label={x(page.label)}>
+        <SourceSheet page={page} quote={q.quote} />
+      </aside>
+
+      <main className="desk-ask">
+        {session.prompt === "hint" && (
+          <p className="hint" role="status">
+            <strong>{t("hint")}</strong> {x(q.hint)}
+          </p>
+        )}
+        <p className="who">
+          {label}
+        </p>
+        <h1 ref={heading} tabIndex={-1} lang={tamil ? "ta" : "en"} className="ask">
+          {lead} {prompt}
+        </h1>
+        <div className="ask-tools">
+          <button type="button" className="link see-page" onClick={() => setShowPage(true)}>
+            {x(page.see)}
+          </button>
+          {speakable && (
+            <button type="button" className="link" onClick={() => speak(prompt, lang)}>
+              {t("repeat")}
+            </button>
+          )}
+          <button
+            type="button"
+            className="link"
+            lang={lang === "ta" ? "en" : "ta"}
+            onClick={() => {
+              hush();
+              setLang(lang === "ta" ? "en" : "ta");
+            }}
+          >
+            {t(lang === "ta" ? "inEnglish" : "inTamil")}
+          </button>
+        </div>
+
+        <div className="answer">
+          <label htmlFor="answer">{t("yourAnswer")}</label>
+          <textarea
+            id="answer"
+            rows={4}
+            value={text}
+            readOnly={listening}
+            aria-describedby="answer-help"
+            placeholder={t(voice ? "speakHere" : "typeHere")}
+            onChange={(e) => {
+              setText(e.target.value);
+              setEmptyTap(false);
+            }}
+          />
+          <div id="answer-help" className="help" aria-live="polite">
+            {listening ? (
+              silent ? (
+                <p>{t("silent")}</p>
+              ) : (
+                <p className="listening">
+                  <span className="bars" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                  {t("listening")}
+                </p>
+              )
+            ) : problem ? (
+              <>
+                <p>{t(problem === "blocked" ? "micBlocked" : problem === "offline" ? "noNet" : "unheard")}</p>
+                {problem === "unheard" && (
+                  <button type="button" className="link" onClick={() => move(notHeard(session, pack))}>
+                    {t("leaveUnmarked")}
+                  </button>
+                )}
+              </>
+            ) : emptyTap ? (
+              <p>{t("empty")}</p>
+            ) : (
+              spoke && text && <p>{t("checkHeard")}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="dock">
+          {listening ? (
+            <button type="button" className="btn btn-main" onClick={stop}>
+              {t("stop")}
+            </button>
+          ) : voice && !text.trim() ? (
+            <button type="button" className="btn btn-main" onClick={listen}>
+              {t("speak")}
+            </button>
+          ) : (
+            <button type="button" className="btn btn-main" onClick={give}>
+              {t("give")}
+            </button>
+          )}
+          <div className="dock-more">
+            {voice && !listening && text.trim() && (
+              <button type="button" className="link" onClick={listen}>
+                {t("speakMore")}
+              </button>
+            )}
+            <button type="button" className="link" onClick={() => move(dontKnow(session, pack))}>
+              {t("dontKnow")}
+            </button>
+            {session.again ? (
+              <button type="button" className="link" onClick={() => move(cancelAgain(session))}>
+                {t("keepOld")}
+              </button>
+            ) : (
+              <button type="button" className="link" onClick={() => move(skip(session, pack))}>
+                {t("skip")}
+              </button>
+            )}
+          </div>
+        </div>
+      </main>
+
+      <Sheet open={showPage} onClose={() => setShowPage(false)} label={x(page.label)}>
+        <SourceSheet page={page} quote={q.quote} />
+      </Sheet>
+      <Sheet open={paused} onClose={() => setPaused(false)} label={t("paused")} closeLabel={t("resume")}>
+        <h2>{t("paused")}</h2>
+        <p>{t("pausedLine")}</p>
+        <button type="button" className="btn btn-line" onClick={() => router.push("/")}>
+          {t("leave")}
+        </button>
+      </Sheet>
+    </div>
+  );
+}
