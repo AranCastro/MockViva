@@ -129,7 +129,7 @@ export function MarkedReport({ mode }: { mode: Mode }) {
           </div>
           <p className="total">
             <svg viewBox="0 0 120 90" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M74 6C40-2 6 14 5 44s34 42 64 40 48-20 46-44S84 3 44 12" />
+              <path d="M74 6C40-2 6 14 5 44s34 42 64 40 48-20 46-44S84 3 44 12" pathLength="1" />
             </svg>
             <b>{result.total ?? "–"}</b>
             <span>{t("outOf")}</span>

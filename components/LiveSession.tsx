@@ -7,6 +7,8 @@ import { useCanListen, useListen, useSpeak } from "@/lib/speech";
 import { saveSession } from "@/lib/store";
 import type { AskLang, Mode, Session } from "@/lib/types";
 import { leadIns, useWords } from "@/lib/words";
+import { Leaf } from "./Leaf";
+import { MicIcon } from "./MicIcon";
 import { Sheet } from "./Sheet";
 import { SourceSheet } from "./SourceSheet";
 import { useSession } from "./useSession";
@@ -21,13 +23,18 @@ export function LiveSession({ mode }: { mode: Mode }) {
     if (go) router.replace(`/${mode}/${go}`);
   }, [go, mode, router]);
 
+  // The page turns when the question changes, not when the session opens.
+  const now = session && !go ? currentQuestion(session, packs[mode]).id : null;
+  const [[from, on], setSeen] = useState<[string | null, string | null]>([null, null]);
+  if (now && now !== on) setSeen([on, now]);
+
   if (!session || go) return <div className="desk" aria-busy="true" />;
   const q = currentQuestion(session, packs[mode]);
   // A new key for each prompt clears the answer box and the microphone.
-  return <Asking key={`${q.id}-${session.prompt}`} session={session} mode={mode} />;
+  return <Asking key={`${q.id}-${session.prompt}`} session={session} mode={mode} turned={from !== null && from !== q.id} />;
 }
 
-function Asking({ session, mode }: { session: Session; mode: Mode }) {
+function Asking({ session, mode, turned }: { session: Session; mode: Mode; turned: boolean }) {
   const { t, x, ui } = useWords();
   const router = useRouter();
   const pack = packs[mode];
@@ -127,25 +134,25 @@ function Asking({ session, mode }: { session: Session; mode: Mode }) {
       </header>
 
       <aside className="desk-page" aria-label={x(page.label)}>
-        <SourceSheet page={page} quote={q.quote} />
+        <div className="desk-paper">
+          <SourceSheet page={page} quote={q.quote} />
+          {turned && <Leaf />}
+        </div>
       </aside>
 
       <main className="desk-ask">
+        {turned && (
+          <div className="desk-turn">
+            <Leaf />
+          </div>
+        )}
         {session.prompt === "hint" && (
           <p className="hint" role="status">
             <strong>{t("hint")}</strong> {x(q.hint)}
           </p>
         )}
-        <p className="who">
-          {label}
-        </p>
-        <h1 ref={heading} tabIndex={-1} lang={tamil ? "ta" : "en"} className="ask">
-          {lead} {prompt}
-        </h1>
         <div className="ask-tools">
-          <button type="button" className="link see-page" onClick={() => setShowPage(true)}>
-            {x(page.see)}
-          </button>
+          <p className="who">{label}</p>
           {speakable && (
             <button type="button" className="link" onClick={() => speak(prompt, lang)}>
               {t("repeat")}
@@ -163,11 +170,20 @@ function Asking({ session, mode }: { session: Session; mode: Mode }) {
             {t(lang === "ta" ? "inEnglish" : "inTamil")}
           </button>
         </div>
-
+        <h1 ref={heading} tabIndex={-1} lang={tamil ? "ta" : "en"} className="ask">
+          {lead} {prompt}
+        </h1>
+        <button type="button" className="see-page" onClick={() => setShowPage(true)}>
+          <span className="see-label">{x(page.see)}</span>
+          <span className="see-quote" lang="en">
+            {q.quote}
+          </span>
+        </button>
         <div className="answer">
           <label htmlFor="answer">{t("yourAnswer")}</label>
           <textarea
             id="answer"
+            className="ruled"
             rows={4}
             value={text}
             readOnly={listening}
@@ -218,6 +234,7 @@ function Asking({ session, mode }: { session: Session; mode: Mode }) {
             </button>
           ) : voice && !text.trim() ? (
             <button type="button" className="btn btn-main" onClick={listen}>
+              <MicIcon />
               {t("speak")}
             </button>
           ) : (

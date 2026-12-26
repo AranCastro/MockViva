@@ -23,9 +23,14 @@ student can finish on a phone without help.
 
 ## Design direction
 
-- **Cover:** the home screen is a bound project report in rexine green with gold letters.
+- **Cover:** rexine green with gold letters, from the bound project report. The home screen is all green; other screens keep it as the top band.
 - **Red pen:** remarks are drawn on the student's own page. Red is used for nothing else.
 - **Answer booklet:** the score is the marks grid from the front of an answer booklet.
+- **One 3D object:** the bound report. It opens on the home screen, waits closed on the
+  add-file screen, and turns a page when the question changes. It is drawn with CSS, because a
+  3D library would exceed the 300 KB limit for the first page. Students who ask their device
+  for less motion see it already open, with no movement.
+- **Answer box:** ruled like an answer booklet, with its margin line.
 - Everything else is plain: one typeface family (Anek), one main action per screen.
 
 ## Changes to the original wireframes

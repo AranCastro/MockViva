@@ -57,18 +57,20 @@ export function Shell({
   children,
   back,
   wide,
+  home,
 }: {
   children: ReactNode;
   /** Address for the back link. The home screen has none. */
   back?: string;
   wide?: boolean;
+  home?: boolean;
 }) {
   const { ui, t } = useWords();
   useEffect(() => {
     document.documentElement.lang = ui;
   }, [ui]);
   return (
-    <div className={wide ? "shell shell-wide" : "shell"}>
+    <div className={`shell${wide ? " shell-wide" : ""}${home ? " shell-home" : ""}`}>
       <header className="top">
         {back ? (
           <Link className="back" href={back}>

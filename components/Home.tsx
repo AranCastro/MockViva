@@ -6,6 +6,7 @@ import { useApp } from "@/lib/store";
 import type { Mode, Turn } from "@/lib/types";
 import { useWords } from "@/lib/words";
 import { MarkedAnswer } from "./MarkedAnswer";
+import { OpenReport } from "./OpenReport";
 import { Shell } from "./Shell";
 
 const sampleTurn: Turn = {
@@ -37,15 +38,14 @@ export function Home() {
   };
 
   return (
-    <Shell wide>
-      <div className="home">
-        <div className="book">
-          <div className="cover">
-            <h1>{t("tagline")}</h1>
-            <p>{t("coverLine")}</p>
-            <p className="cover-foot">{t("coverFoot")}</p>
-          </div>
+    <Shell wide home>
+      <div className="hero">
+        <div className="hero-words">
+          <h1>{t("tagline")}</h1>
+          <p>{t("coverLine")}</p>
         </div>
+
+        <OpenReport />
 
         <nav className="choices" aria-label="Viva Ready">
           <div>
@@ -62,7 +62,11 @@ export function Home() {
             </Link>
             {saved("interview")}
           </div>
-          <p className="free">{t("free")}</p>
+          <p className="free">
+            {t("free")}
+            <br />
+            {t("coverFoot")}
+          </p>
         </nav>
       </div>
 

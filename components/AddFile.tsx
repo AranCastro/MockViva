@@ -5,6 +5,7 @@ import { packs } from "@/content";
 import { fileProblem } from "@/lib/file-check";
 import type { Mode } from "@/lib/types";
 import { type WordKey, useWords } from "@/lib/words";
+import { ClosedFile } from "./OpenReport";
 import { Dock, Shell } from "./Shell";
 
 const size = (bytes: number) =>
@@ -22,9 +23,12 @@ export function AddFile({ mode }: { mode: Mode }) {
       <h1>{t(viva ? "addReport" : "addResume")}</h1>
 
       <div className="bound">
-        <p className="bound-title">{t(viva ? "sampleReport" : "sampleResume")}</p>
-        <p lang="en">{pack.title}</p>
-        <p className="quiet">{t(viva ? "sampleReportMeta" : "sampleResumeMeta")}</p>
+        <ClosedFile kind={viva ? "report" : "resume"} title="Flood mapping of the lower Adyar basin" />
+        <div>
+          <p className="bound-title">{t(viva ? "sampleReport" : "sampleResume")}</p>
+          <p lang="en">{pack.title}</p>
+          <p className="quiet">{t(viva ? "sampleReportMeta" : "sampleResumeMeta")}</p>
+        </div>
       </div>
       <p className="note">{t("demoNote")}</p>
 

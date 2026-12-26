@@ -5,6 +5,7 @@ import { useCanListen, useListen } from "@/lib/speech";
 import { saveSession } from "@/lib/store";
 import type { Mode } from "@/lib/types";
 import { useWords } from "@/lib/words";
+import { MicIcon } from "./MicIcon";
 import { Dock, Shell } from "./Shell";
 import { useSession } from "./useSession";
 
@@ -32,7 +33,7 @@ export function VoiceCheck({ mode }: { mode: Mode }) {
       {canListen ? (
         <div className="mic">
           <p>{t("micSay")}</p>
-          <div className="mic-heard" aria-live="polite">
+          <div className="mic-heard ruled" aria-live="polite">
             {listening && !heard && (
               <p className="listening">
                 <span className="bars" aria-hidden="true">
@@ -45,6 +46,7 @@ export function VoiceCheck({ mode }: { mode: Mode }) {
                 {t("listening")}
               </p>
             )}
+            {!listening && !heard && !problem && <p className="quiet">{t("micWords")}</p>}
             {heard && (
               <p>
                 <span className="quiet">{t("micHeard")}</span> &ldquo;{heard}&rdquo;
@@ -81,6 +83,7 @@ export function VoiceCheck({ mode }: { mode: Mode }) {
                   start();
                 }}
               >
+                {!listening && <MicIcon />}
                 {t(listening ? "stop" : "micTest")}
               </button>
             )}

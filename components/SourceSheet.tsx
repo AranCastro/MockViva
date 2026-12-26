@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { SourcePage } from "@/lib/types";
 import { useWords } from "@/lib/words";
 
-function Quoted({ text, quote, className }: { text: string; quote: string; className: string }) {
+export function Quoted({ text, quote, className }: { text: string; quote: string; className: string }) {
   const at = text.indexOf(quote);
   if (at < 0) return <>{text}</>;
   return (

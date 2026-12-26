@@ -11,6 +11,10 @@
   --rule: #cfd6d3;
   --edge: #dfe5e1;
 
+  --table: #0c3f30;
+  --case: #1a6b53;
+  --on-dark: #cfe0d9;
+
   --s1: 4px;
   --s2: 8px;
   --s3: 12px;
@@ -42,6 +46,8 @@ body {
   color: var(--ink);
   font: 400 17px/1.5 var(--sans);
   overflow-wrap: break-word;
+  /* A turning page may pass the edge of the screen for a moment. */
+  overflow-x: clip;
 }
 :lang(ta) {
   line-height: 1.6;
@@ -134,7 +140,21 @@ input {
 }
 .shell main {
   flex: 1;
-  padding: var(--s3) 0 var(--s7);
+  padding: var(--s5) 0 var(--s7);
+}
+.shell-home main {
+  padding-top: 0;
+}
+/* The green band runs across the screen from the page frame. */
+.top,
+.desk-top {
+  color: #fff;
+  background: var(--table);
+  box-shadow: 0 0 0 100vmax var(--table);
+  clip-path: inset(0 -100vmax);
+}
+:is(.top, .desk-top, .hero) :focus-visible {
+  outline-color: var(--foil);
 }
 .top {
   display: flex;
@@ -145,13 +165,13 @@ input {
 .brand {
   font-size: 20px;
   font-weight: 600;
-  color: var(--rexine);
+  color: var(--foil);
 }
 .brand small {
   margin-left: var(--s1);
   font-size: 14px;
   font-weight: 500;
-  color: var(--soft);
+  color: var(--on-dark);
 }
 .back {
   display: inline-flex;
@@ -159,7 +179,7 @@ input {
   gap: var(--s1);
   min-height: 48px;
   margin-left: -6px;
-  color: var(--ink);
+  color: #fff;
   text-decoration: none;
 }
 .lang {
@@ -170,14 +190,15 @@ input {
   padding: 0 var(--s2);
   border: 0;
   background: none;
-  color: var(--soft);
+  color: var(--on-dark);
   cursor: pointer;
 }
 .lang button[aria-pressed="true"] {
-  color: var(--ink);
+  color: #fff;
   font-weight: 600;
   text-decoration: underline;
   text-decoration-thickness: 2px;
+  text-decoration-color: var(--foil);
   text-underline-offset: 6px;
 }
 .foot {
@@ -192,6 +213,7 @@ input {
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: var(--s2);
   width: 100%;
   min-height: 52px;
   padding: var(--s2) var(--s5);
@@ -252,108 +274,559 @@ input {
   flex-wrap: wrap;
 }
 
-/* Home: a bound report */
-.home {
-  display: grid;
-  gap: var(--s5);
-}
-.book {
+/* Home: the report lies open on the examiner's table */
+.hero {
   position: relative;
-  margin-right: 7px;
-  margin-bottom: 7px;
-  /* The page edges, seen past the cover. */
-  box-shadow:
-    1px 1px 0 var(--paper),
-    2px 2px 0 var(--rule),
-    3px 3px 0 var(--paper),
-    4px 4px 0 var(--rule),
-    5px 5px 0 var(--paper),
-    6px 6px 0 var(--rule),
-    7px 7px 0 var(--rexine-deep);
+  display: grid;
+  gap: var(--s4);
+  padding: var(--s2) 0 var(--s5);
 }
-.cover {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 320px;
-  padding: var(--s6) var(--s5) var(--s5) 44px;
-  text-align: center;
+.hero::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background:
+    radial-gradient(90% 34% at 50% 42%, #1d6a53 0, transparent 100%),
+    linear-gradient(var(--table), #092f24);
+}
+.hero-words {
+  position: relative;
+  z-index: 1;
+}
+.hero h1 {
   color: var(--foil);
-  background-color: var(--rexine);
-  /* Spine hinge, then the fine grain of rexine cloth. */
-  background-image:
-    linear-gradient(90deg, rgb(0 0 0 / 0.28) 0 18px, rgb(255 255 255 / 0.07) 18px 20px, transparent 20px),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55 .8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .9 -.18'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)' opacity='.6'/%3E%3C/svg%3E");
-}
-.cover h1 {
-  max-width: 11ch;
-  font-size: clamp(36px, 11vw, 56px);
-  line-height: 1.04;
+  font-size: clamp(32px, 10vw, 60px);
   font-weight: 700;
+  line-height: 1.06;
   letter-spacing: -0.01em;
 }
-.cover h1:lang(ta),
-:lang(ta) .cover h1 {
-  max-width: 14ch;
-  font-size: clamp(30px, 8.6vw, 44px);
+.hero h1:lang(ta),
+:lang(ta) .hero h1 {
+  font-size: clamp(26px, 7.4vw, 44px);
   line-height: 1.35;
 }
-.cover p {
-  margin-top: var(--s5);
+.hero-words p {
+  margin-top: var(--s2);
   color: #fff;
-  font-size: 18px;
-  max-width: 24ch;
-}
-.cover .cover-foot {
-  margin-top: auto;
-  padding-top: var(--s5);
-  color: var(--foil);
-  font-size: 16px;
-  max-width: 34ch;
 }
 .choices {
+  position: relative;
+  z-index: 1;
   display: grid;
   gap: var(--s3);
-  align-content: center;
 }
 .choice {
   display: block;
   padding: var(--s3) var(--s4);
   border-radius: 8px;
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: inset 0 0 0 1.5px var(--rexine);
+  color: #fff;
+  background: rgb(6 34 26 / 0.45);
+  box-shadow: inset 0 0 0 1.5px var(--on-dark);
+  line-height: 1.35;
   text-decoration: none;
 }
 .choice strong {
   display: block;
   font-size: 22px;
   font-weight: 600;
-  line-height: 1.35;
-  color: var(--rexine);
+}
+.choice span {
+  display: block;
+  font-size: 15px;
 }
 .choice:hover {
-  background: #edf3f0;
+  background: rgb(6 34 26 / 0.8);
 }
-.choice-main,
-.choice-main strong {
-  background: var(--rexine);
-  color: #fff;
+.choice-main {
+  background: var(--foil);
+  color: #14241d;
+  box-shadow: none;
 }
-.choice-main:hover,
-.choice-main:hover strong {
+.choice-main:hover {
+  background: #e6c674;
+}
+
+/* The book: two halves, each a board and a block of pages, hinged at the spine */
+.stage {
+  --w: min(70vw, 300px);
+  --h: calc(var(--w) * 1.09);
+  --t: 13px;
+  position: relative;
+}
+.stage-view {
+  height: calc(var(--h) * 1.04);
+  margin: 0 calc(-1 * var(--s4));
+  padding-left: calc(50% - var(--w) * 0.44);
+  perspective: 1100px;
+  perspective-origin: 50% 20%;
+  overflow-x: clip;
+}
+.book3d,
+.half,
+.leaf,
+.strip {
+  transform-style: preserve-3d;
+}
+.book3d {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  transform-origin: 50% 40%;
+  transform: rotateX(calc(27deg + var(--lean-x, 0deg))) rotateY(var(--lean-y, 0deg)) rotateZ(-3deg);
+  transition: transform 0.35s ease-out;
+}
+.half,
+.leaf {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 50%;
+}
+.half-front {
+  transform: translateZ(var(--t)) rotateY(-180deg);
+  pointer-events: none;
+}
+.board {
+  position: absolute;
+  inset: -5px -6px -5px 0;
+  background: var(--case);
+}
+.board-cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s3);
+  padding: var(--s5);
+  text-align: center;
+  color: var(--foil);
+  background-image:
+    linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 14px, rgb(255 255 255 / 0.1) 14px 16px, transparent 16px),
+    linear-gradient(120deg, rgb(255 255 255 / 0.14), transparent 45%);
+  transform: translateZ(var(--t));
+  backface-visibility: hidden;
+}
+.board-cover::before {
+  content: "";
+  position: absolute;
+  inset: 14px 14px 14px 28px;
+  border: 1.5px solid var(--foil);
+}
+.board-cover strong {
+  max-width: 9em;
+  font-size: 24px;
+  line-height: 1.15;
+}
+.edge {
+  position: absolute;
+  background: repeating-linear-gradient(#fdfdfb 0 1px, #c6cec9 1px 2.5px);
+}
+.edge-foot {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--t);
+  transform-origin: 0 0;
+  transform: rotateX(90deg);
+}
+.edge-fore,
+.edge-spine {
+  top: 0;
+  left: 100%;
+  width: var(--t);
+  height: 100%;
+  transform-origin: 0 0;
+  transform: rotateY(-90deg);
+  background: repeating-linear-gradient(90deg, #fdfdfb 0 1px, #c6cec9 1px 2.5px);
+}
+.edge-spine {
+  left: 0;
   background: var(--rexine-deep);
+}
+.face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  /* The paper darkens as it dips into the spine. */
+  background: linear-gradient(90deg, #b9c3bd 0, #eef1ee 9%, #fff 24%, #fff 88%, #eef1ee) #fff;
+  transform: translateZ(var(--t));
+  backface-visibility: hidden;
+}
+.half-back .face {
+  cursor: pointer;
+}
+.face-left {
+  background: linear-gradient(90deg, #e3e8e4, #fbfcfb 12%, #f4f6f4 74%, #c3ccc6 96%, #a5b0a9);
+  transform: rotateY(180deg);
+}
+/* Chrome can skip painting a shaded sheet that crosses the edge of the screen, as the
+   left page does on a phone. A plain colour is always painted, so once the cover has
+   landed a plain sheet takes over, with its shading on a narrow strip by the spine. */
+.left-page {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  width: 100%;
+  height: 100%;
+  background: #f4f6f4;
+  transform: translateZ(calc(var(--t) + 0.2px));
+  transform-style: preserve-3d;
+}
+.left-page::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 82%;
+  background: linear-gradient(90deg, #f4f6f4, #c3ccc6 80%, #a5b0a9);
+  transform: translateZ(0.2px);
+}
+.book-shadow {
+  position: absolute;
+  inset: 6px -10px -20px -4px;
+  background: rgb(0 0 0 / 0.55);
+  filter: blur(16px);
+  transform: translateZ(-1px);
+}
+.book-shadow-front {
+  inset: 6px 0 -20px;
+  /* Falls on the table only once the cover is open. */
+  transform: translateZ(calc(var(--t) + 1px)) rotateY(180deg);
+  backface-visibility: hidden;
+}
+
+/* What is printed on a page of the open report */
+.bp {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 4.5% 6% 3% 10%;
+  color: var(--ink);
+  /* Print scales with the page, so the same words fit at every size. */
+  font-size: calc(var(--w) * 0.058);
+  line-height: 1.5;
+}
+.bp-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--s2);
+  padding-bottom: 4px;
+  margin-bottom: var(--s2);
+  border-bottom: 1px solid var(--rule);
+  color: var(--soft);
+  font-size: 12px;
+}
+.bp-text {
+  line-height: 1.6;
+}
+.bp-ask {
+  margin-top: var(--s3);
+  padding-left: 22px;
+  color: var(--red);
+  font-size: calc(var(--w) * 0.085);
+  font-weight: 600;
+  line-height: 1.2;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 26'%3E%3Cpath d='M4 1c-3 10 0 15 12 15' fill='none' stroke='%23B3261E' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") 0 -4px / 18px 26px no-repeat;
+}
+.bp-ask:lang(ta) {
+  font-size: calc(var(--w) * 0.066);
+  line-height: 1.42;
+}
+.bp-folio {
+  margin-top: auto;
+  color: var(--soft);
+  font-size: 12px;
+  text-align: center;
+}
+.turn-page {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 48px;
+  margin: 0 auto;
+  padding: 0 var(--s3);
+  border: 0;
+  background: none;
+  color: #fff;
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-color: var(--foil);
+  text-underline-offset: 5px;
+  cursor: pointer;
+}
+
+/* A sheet that bends as it turns */
+.leaf {
+  z-index: 1;
+  transform: translateZ(calc(var(--t, 0px) + 0.6px));
+  pointer-events: none;
+}
+.strip {
+  position: absolute;
+  top: 0;
+  left: 100%;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 50%;
+}
+.leaf > .strip {
+  left: 0;
+  width: calc(100% / 6);
+  transform: rotateY(-180deg);
+}
+.strip-front,
+.strip-back {
+  position: absolute;
+  /* A hair wider than the strip, so no gap shows at the joints. */
+  inset: 0 -1.5px 0 0;
+  overflow: hidden;
+  background: #fff;
+  backface-visibility: hidden;
+}
+.strip-back {
+  background: #f4f6f4;
+  transform: rotateY(180deg);
+}
+.strip-in {
+  position: absolute;
+  top: 0;
+  width: 600%;
+  height: 100%;
+}
+.cast {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(23 35 58 / 0.4), rgb(23 35 58 / 0.08));
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .leaf {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .leaf > .strip {
+    animation: turn 0.95s cubic-bezier(0.45, 0.05, 0.35, 1) backwards;
+  }
+  .strip .strip {
+    animation: bend 0.95s ease-in-out;
+  }
+  .cast {
+    animation: cast 0.95s ease-out;
+  }
+  .half-front {
+    animation: open-book 1.25s cubic-bezier(0.5, 0, 0.2, 1) 0.45s backwards;
+  }
+  .left-page {
+    animation: landed 1.5s step-end backwards;
+  }
+  /* Then the examiner's pen marks the page. */
+  .bp .pen {
+    animation: draw 0.35s ease-out 0.55s backwards;
+  }
+  .bp-ask {
+    animation: appear 0.25s ease-out 0.85s backwards;
+  }
+  .strip .bp * {
+    animation: none;
+  }
+  .choice,
+  .btn {
+    transition: transform 0.12s ease-out;
+  }
+  .choice:active,
+  .btn:active {
+    transform: translateY(2px);
+  }
+}
+@keyframes open-book {
+  from {
+    transform: translateZ(var(--t)) rotateY(0deg);
+  }
+}
+@keyframes landed {
+  from {
+    visibility: hidden;
+  }
+}
+@keyframes turn {
+  from {
+    transform: rotateY(0deg);
+  }
+}
+@keyframes bend {
+  25% {
+    transform: rotateY(-13deg);
+  }
+  65% {
+    transform: rotateY(9deg);
+  }
+}
+@keyframes cast {
+  from {
+    opacity: 1;
+  }
+}
+@keyframes draw {
+  from {
+    background-size: 0 8px;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The sample file before it is opened */
+.closed {
+  height: 158px;
+  perspective: 700px;
+}
+.closed-book {
+  --cw: 98px;
+  --ch: 134px;
+  --ct: 18px;
+  position: relative;
+  width: var(--cw);
+  height: var(--ch);
+  margin: 10px 0 0 10px;
+  transform-style: preserve-3d;
+  transform: rotateX(14deg) rotateY(26deg) rotateZ(-2deg);
+}
+.closed-book > * {
+  position: absolute;
+}
+.closed-cover {
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding: 0 10px 14px 18px;
+  color: var(--foil);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  background:
+    linear-gradient(90deg, rgb(0 0 0 / 0.3) 0 8px, rgb(255 255 255 / 0.12) 8px 9px, transparent 9px),
+    linear-gradient(120deg, rgb(255 255 255 / 0.16), transparent 50%),
+    var(--rexine);
+}
+.closed-spine,
+.closed-fore {
+  top: 0;
+  left: 0;
+  width: var(--ct);
+  height: 100%;
+  background: var(--rexine-deep);
+  transform-origin: 0 0;
+  transform: rotateY(90deg);
+}
+.closed-fore {
+  left: 100%;
+  background: repeating-linear-gradient(90deg, #fdfdfb 0 1px, #c6cec9 1px 2.5px);
+}
+.closed-foot {
+  top: 100%;
+  left: 0;
+  width: 100%;
+  height: var(--ct);
+  background: repeating-linear-gradient(#fdfdfb 0 1px, #c6cec9 1px 2.5px);
+  transform-origin: 0 0;
+  transform: rotateX(-90deg);
+  box-shadow: 0 0 14px 6px rgb(23 35 58 / 0.25);
+}
+.closed-papers {
+  position: relative;
+}
+.closed-papers i {
+  position: absolute;
+  top: 12px;
+  left: 14px;
+  width: 92px;
+  height: 128px;
+  background:
+    linear-gradient(var(--ink), var(--ink)) 12px 14px / 44px 5px no-repeat,
+    repeating-linear-gradient(transparent 0 7px, var(--rule) 7px 9px) 12px 28px / 68px 82px no-repeat,
+    var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 6px 14px -4px rgb(23 35 58 / 0.3);
+  transform: rotateX(16deg) rotateY(18deg) rotateZ(5deg);
+}
+.closed-papers i:last-child {
+  top: 6px;
+  left: 6px;
+  transform: rotateX(16deg) rotateY(18deg) rotateZ(-4deg) translateZ(20px);
+}
+
+/* The page turned between questions */
+.desk-paper {
+  position: relative;
+}
+.desk-turn {
+  position: absolute;
+  z-index: 3;
+  inset: 0 calc(-1 * var(--s4));
+  overflow-x: clip;
+  /* The sheet is only seen. Taps go to the question under it. */
+  pointer-events: none;
+}
+.desk-paper,
+.desk-turn {
+  perspective: 1600px;
+}
+:is(.desk-paper, .desk-turn) .strip-front {
+  background: linear-gradient(90deg, #f1f4f2, #fff);
+}
+:is(.desk-paper, .desk-turn) .strip-back {
+  background: linear-gradient(90deg, #d5ddd8, #e6ebe8);
+}
+:is(.desk-paper, .desk-turn) .leaf {
+  /* Gone once it has been turned. */
+  visibility: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.desk-paper, .desk-turn) .leaf {
+    animation: turned 0.8s;
+  }
+  :is(.desk-paper, .desk-turn) .strip {
+    animation-duration: 0.8s;
+    animation-timing-function: cubic-bezier(0.45, 0.1, 0.6, 0.9);
+  }
+  .front {
+    animation: put-down 0.6s cubic-bezier(0.2, 0.7, 0.3, 1);
+  }
+  .total path {
+    stroke-dasharray: 1;
+    animation: ring 0.45s ease-out 0.5s backwards;
+  }
+}
+@keyframes turned {
+  from,
+  to {
+    visibility: visible;
+  }
+}
+@keyframes put-down {
+  from {
+    transform: perspective(1200px) translateY(-24px) rotateX(16deg) rotateZ(-1.5deg);
+  }
+}
+@keyframes ring {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 .saved {
   display: flex;
   align-items: center;
   min-height: 48px;
-  color: var(--blue);
+  color: var(--foil);
   font-weight: 500;
   text-underline-offset: 4px;
 }
 .free {
-  color: var(--soft);
+  color: var(--on-dark);
+  font-size: 15px;
 }
 .sample {
   margin-top: var(--s7);
@@ -616,11 +1089,11 @@ input {
 
 /* Add a file */
 .bound {
-  margin-top: var(--s5);
-  padding: var(--s4) var(--s4) var(--s4) 36px;
-  background: linear-gradient(90deg, var(--rexine) 0 14px, var(--rexine-deep) 14px 16px, var(--paper) 16px);
-  border: 1px solid var(--edge);
-  box-shadow: 0 2px 6px rgb(23 35 58 / 0.07);
+  display: grid;
+  grid-template-columns: 118px 1fr;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s4);
 }
 .bound-title {
   font-size: 20px;
@@ -778,15 +1251,17 @@ textarea::placeholder {
   align-items: center;
   column-gap: var(--s4);
   min-height: 56px;
+  padding-bottom: var(--s3);
 }
 .desk-top .link {
   margin: 0;
+  color: #fff;
 }
 .count {
   font-weight: 600;
 }
 .clock {
-  color: var(--soft);
+  color: var(--on-dark);
   font-variant-numeric: tabular-nums;
 }
 .ticks {
@@ -797,13 +1272,13 @@ textarea::placeholder {
 }
 .ticks li {
   height: 5px;
-  background: var(--rule);
+  background: rgb(255 255 255 / 0.24);
 }
 .ticks .past {
-  background: var(--rexine);
+  background: var(--foil);
 }
 .ticks .now {
-  background: var(--ink);
+  background: #fff;
   height: 9px;
   margin-top: -2px;
 }
@@ -811,10 +1286,11 @@ textarea::placeholder {
   display: none;
 }
 .desk-ask {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding-top: var(--s5);
+  padding-top: var(--s3);
 }
 .who {
   color: var(--soft);
@@ -840,10 +1316,65 @@ textarea::placeholder {
 .ask-tools {
   display: flex;
   flex-wrap: wrap;
-  margin-top: var(--s2);
+  align-items: center;
+  column-gap: var(--s4);
+}
+.ask-tools .link {
+  margin: 0;
+}
+.ask-tools .who {
+  margin-right: auto;
+}
+/* The line the question comes from, like a slip pulled from the report. */
+.see-page {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  margin-top: var(--s4);
+  padding: var(--s2) 40px var(--s2) var(--s4);
+  border: 1px solid var(--edge);
+  border-left: 5px solid var(--case);
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M7.5 4l6 6-6 6' fill='none' stroke='%232B4A9B' stroke-width='2'/%3E%3C/svg%3E") right 12px center / 20px no-repeat,
+    var(--paper);
+  box-shadow: 0 2px 6px rgb(23 35 58 / 0.07);
+  text-align: left;
+  cursor: pointer;
+}
+.see-label {
+  color: var(--blue);
+  font-size: 15px;
+  font-weight: 600;
+}
+.see-quote {
+  overflow: hidden;
+  color: var(--soft);
+  font-size: 15px;
+  line-height: 1.4;
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 .answer {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   margin-top: var(--s4);
+}
+.answer textarea {
+  flex: 1;
+  min-height: 146px;
+  max-height: 330px;
+  resize: none;
+}
+/* Ruled like the answer booklet, with its margin line. */
+.ruled {
+  padding: 5px var(--s3) 5px 44px;
+  border: 1px solid #7c8798;
+  line-height: 34px !important;
+  background:
+    linear-gradient(90deg, transparent 32px, #a9b6d6 32px 33px, transparent 33px),
+    repeating-linear-gradient(transparent 0 33px, #dbe2ee 33px 34px) 0 5px local,
+    var(--paper);
 }
 .answer label {
   display: block;
@@ -920,14 +1451,19 @@ textarea::placeholder {
 /* Offer and voice check */
 .prices {
   margin: var(--s6) 0 var(--s3);
-  border-top: 1px solid var(--rule);
+  padding: var(--s1) var(--s4);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  box-shadow: 0 2px 6px rgb(23 35 58 / 0.07);
+}
+.prices li:not(:last-child) {
+  border-bottom: 1px solid var(--rule);
 }
 .prices li {
   display: grid;
   grid-template-columns: 1fr auto;
   column-gap: var(--s4);
   padding: var(--s3) 0;
-  border-bottom: 1px solid var(--rule);
 }
 .prices strong,
 .price {
@@ -945,16 +1481,24 @@ textarea::placeholder {
   font-weight: 500;
 }
 .mic-heard {
-  display: flex;
-  align-items: center;
-  min-height: 96px;
+  min-height: 114px;
   margin-top: var(--s4);
-  padding: var(--s4);
-  background: var(--paper);
-  border: 1px solid var(--edge);
 }
 
 /* Marked report: front of the answer booklet */
+.front {
+  position: relative;
+  padding: var(--s4);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  /* The rest of the booklet, under the front sheet. */
+  box-shadow:
+    0 3px 0 -1px #fff,
+    0 4px 0 -1px var(--rule),
+    0 7px 0 -3px #fff,
+    0 8px 0 -3px var(--rule),
+    0 18px 28px -10px rgb(23 35 58 / 0.28);
+}
 .front-head {
   display: grid;
   grid-template-columns: 1fr auto;
@@ -1101,6 +1645,19 @@ textarea::placeholder {
   gap: var(--s3);
 }
 
+/* Tablet: room for both pages of the open book */
+@media (min-width: 680px) {
+  .stage-view {
+    padding-left: 50%;
+  }
+  .choices {
+    grid-template-columns: 1fr 1fr;
+  }
+  .free {
+    grid-column: 1 / -1;
+  }
+}
+
 /* Computer: report on the left, remarks in the right margin */
 @media (min-width: 900px) {
   .shell {
@@ -1124,18 +1681,43 @@ textarea::placeholder {
   .shell .btn {
     display: inline-flex;
   }
-  .home {
-    grid-template-columns: minmax(0, 420px) minmax(0, 1fr);
-    gap: 64px;
-    align-items: center;
-    padding: var(--s4) 0;
+  .hero {
+    grid-template: "words book" auto "go book" 1fr / minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: var(--s6) var(--s6);
+    padding: var(--s6) 0 var(--s7);
   }
-  .cover {
-    min-height: 540px;
-    padding: 72px var(--s6) var(--s6) 56px;
+  .hero::before {
+    background:
+      radial-gradient(44% 52% at 68% 54%, #1d6a53 0, transparent 100%),
+      linear-gradient(var(--table), #092f24);
+  }
+  .hero-words {
+    grid-area: words;
+    align-self: end;
+  }
+  .hero-words p {
+    margin-top: var(--s4);
+    font-size: 19px;
+  }
+  .stage {
+    --w: min(23vw, 292px);
+    --h: calc(var(--w) * 1.3);
+    --t: 17px;
+    grid-area: book;
+    align-self: center;
+  }
+  .stage-view {
+    height: calc(var(--h) + 20px);
+    margin: 0;
+    padding-left: 50%;
+    perspective: 1500px;
+    overflow: visible;
   }
   .choices {
-    max-width: 440px;
+    grid-area: go;
+    grid-template-columns: 1fr;
+    align-self: start;
+    max-width: 380px;
     gap: var(--s4);
   }
   .choice {
@@ -1238,6 +1820,18 @@ textarea::placeholder {
   .desk-ask {
     padding-top: var(--s7);
   }
+  .desk-turn {
+    display: none;
+  }
+  .answer {
+    flex: none;
+  }
+  .answer textarea {
+    min-height: 214px;
+  }
+  .front {
+    padding: var(--s6);
+  }
   .ask {
     font-size: 30px;
   }
@@ -1274,6 +1868,7 @@ textarea::placeholder {
   body {
     background: none;
     font-size: 11pt;
+    overflow: visible;
   }
   .top,
   .foot,
@@ -1284,6 +1879,11 @@ textarea::placeholder {
   .shell {
     max-width: none;
     padding: 0;
+  }
+  .front {
+    padding: 0;
+    border: 0;
+    box-shadow: none;
   }
   .sheet {
     box-shadow: none;
