@@ -20,7 +20,7 @@ export function VoiceCheck({ mode }: { mode: Mode }) {
   const canListen = useCanListen();
   const [heard, setHeard] = useState("");
   const lang = session ? speakLang(session) : "en";
-  const { listening, asking, allowed, problem, start, stop, cancel } = useListen(lang, setHeard);
+  const { listening, asking, finishing, allowed, problem, start, stop, cancel } = useListen(lang, setHeard);
 
   if (!session) return <Shell back="/">{null}</Shell>;
   const fresh = session.index === 0 && Object.keys(session.turns).length === 0;
@@ -75,14 +75,14 @@ export function VoiceCheck({ mode }: { mode: Mode }) {
             <p>
               <span className="quiet">{t("micHeard")}</span> &ldquo;{heard}&rdquo;
             </p>
-          ) : listening && !asking ? (
+          ) : listening && !asking && !finishing ? (
             <Listening />
           ) : (
             <p className="quiet">{t("micWords")}</p>
           )}
         </div>
         <div className="help" role="status">
-          {problem ? <MicProblem problem={problem} /> : (asking || !allowed) && <p>{t("micAsking")}</p>}
+          {finishing ? <p>{t("finishing")}</p> : problem ? <MicProblem problem={problem} /> : (asking || !allowed) && <p>{t("micAsking")}</p>}
         </div>
         <p className="note">{t("voicePrivacy")}</p>
       </div>
@@ -93,7 +93,7 @@ export function VoiceCheck({ mode }: { mode: Mode }) {
             {go}
           </button>
         ) : (
-          <button type="button" className="btn btn-main" onClick={listening ? stop : test}>
+          <button type="button" className="btn btn-main" aria-disabled={finishing} onClick={listening ? stop : test}>
             {!listening && <MicIcon />}
             {t(listening ? "stop" : problem ? "micAgain" : allowed ? "micTest" : "micAllow")}
           </button>

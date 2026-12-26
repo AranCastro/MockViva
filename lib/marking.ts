@@ -1,4 +1,4 @@
-import { withEnglishTerms } from "./heard";
+import { accuracyGiven, claimed, withEnglishTerms } from "./heard";
 import type { KeyPoint, Pack, Question, Session, Turn } from "./types";
 
 /**
@@ -33,14 +33,17 @@ export function countWords(text: string): number {
   return text.trim() === "" ? 0 : text.trim().split(/\s+/).length;
 }
 
-const mentions = (point: KeyPoint, text: string) => point.match.some((re) => re.test(text));
+/** `full` is the whole answer; `done` leaves out what the student says was not done. */
+const mentions = (point: KeyPoint, full: string, done: string) =>
+  point.match.some((re) => re.test(point.denialCounts ? full : done)) && !point.not?.test(full);
 
 /** True when an answer disagrees with the page and the last answer does not correct it. */
 export function disagrees(q: Question, answers: string[]): boolean {
   if (!q.conflict || answers.length === 0) return false;
-  const { match, right } = q.conflict;
-  const heard = answers.map(withEnglishTerms);
-  return heard.some((a) => match.test(a)) && !right.test(heard[heard.length - 1]);
+  const { accuracy } = q.conflict;
+  const right = new RegExp(`\\b${accuracy}\\b`);
+  const last = withEnglishTerms(answers[answers.length - 1]);
+  return answers.some((a) => accuracyGiven(a).some((n) => n !== accuracy) && !right.test(withEnglishTerms(a))) && !right.test(last);
 }
 
 export function markQuestion(question: Question, turn: Turn | undefined): QuestionMark {
@@ -52,14 +55,15 @@ export function markQuestion(question: Question, turn: Turn | undefined): Questi
   if (!turn || turn.outcome === "skipped" || said.length === 0)
     return { ...base, marks: 0, verdict: "skipped", found: [], missed: question.points };
 
-  const text = said.join(" ");
-  const terms = withEnglishTerms(text);
-  const found = question.points.filter((p) => mentions(p, terms));
+  const own = said.map(claimed).join(". ");
+  const full = withEnglishTerms(said.join(". "));
+  const done = withEnglishTerms(own);
+  const found = question.points.filter((p) => mentions(p, full, done));
   const missed = question.points.filter((p) => !found.includes(p));
   const conflict = disagrees(question, said);
 
   let share = Math.min(1, found.length / question.need);
-  if (found.length === 0) share = countWords(text) >= 4 ? 0.2 : 0;
+  if (found.length === 0) share = countWords(own) >= 4 ? 0.2 : 0;
   if (conflict) share = Math.min(share, 0.3);
 
   const verdict: Verdict = share >= 0.8 ? "good" : share >= 0.4 ? "partial" : "weak";
